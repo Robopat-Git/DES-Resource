@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource Utilisation Prototype · Ademco Security Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070E1B;--bg2:#0B1528;--card:#111E36;--card2:#162542;--line:#22355A;--line2:#2B4270;
+  --text:#E6EDF7;--muted:#93A4C3;--dim:#64779B;
+  --blue:#38BDF8;--blue2:#2563EB;--amber:#F59E0B;--amber2:#FBBF24;--green:#34D399;--red:#F87171;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+html{background:#070E1B}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(37,99,235,.18),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(245,158,11,.07),transparent 60%),linear-gradient(180deg,var(--bg) 0,var(--bg2) 1400px,var(--bg) 100%);background-color:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 24px 60px}
+.mono{font-family:var(--mono)}
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:6px 0 20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--blue2),var(--blue));display:grid;place-items:center;box-shadow:0 0 0 1px rgba(56,189,248,.4),0 8px 24px rgba(37,99,235,.35);flex:none}
+.brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber2);border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.08);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.ai-box{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;max-width:100%}
+.ai-box .lbl{font-weight:700;font-size:14px}
+.ai-box .sub{font-size:11.5px;color:var(--muted)}
+.switch{position:relative;width:52px;height:28px;border-radius:999px;border:1px solid var(--line2);background:#0A1426;cursor:pointer;flex:none;transition:.2s;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch[aria-checked="true"]{background:linear-gradient(90deg,var(--blue2),var(--blue));border-color:var(--blue)}
+.switch[aria-checked="true"]::after{left:27px;background:#fff}
+.switch:focus-visible{outline:2px solid var(--amber2);outline-offset:2px}
+.state{font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:#1B2A47;color:var(--muted)}
+.state.on{background:rgba(56,189,248,.15);color:var(--blue)}
+/* sections */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:28px 0 12px}
+.sec-h h2{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sec-h h2 b{color:var(--blue)}
+.sec-h .hint{color:var(--dim);font-size:12px}
+.card{background:linear-gradient(180deg,var(--card),#0F1B31);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.25)}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.card .desc{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--blue)}
+.kpi.amber::before{background:var(--amber)}
+.kpi .k-l{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kpi .k-v{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .k-s{font-size:12px;color:var(--dim)}
+.kpi .k-s .up{color:var(--amber2)}.kpi .k-s .down{color:var(--green)}
+.flash{animation:flash .9s ease}
+@keyframes flash{0%{color:var(--amber2);transform:scale(1.06)}100%{color:var(--text);transform:none}}
+/* bias digest */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.alerts{display:grid;gap:12px}
+.alert{border:1px solid rgba(245,158,11,.35);background:linear-gradient(180deg,rgba(245,158,11,.08),rgba(245,158,11,.02));border-radius:12px;padding:14px}
+.alert .a-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.alert .a-name{font-weight:700;font-size:15px}
+.alert .a-meta{color:var(--muted);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.amber{background:rgba(245,158,11,.15);color:var(--amber2);border:1px solid rgba(245,158,11,.4)}
+.pill.blue{background:rgba(56,189,248,.12);color:var(--blue);border:1px solid rgba(56,189,248,.35)}
+.pill.green{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.35)}
+.pill.grey{background:#1B2A47;color:var(--muted);border:1px solid var(--line2)}
+.a-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.a-stat{background:rgba(7,14,27,.55);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.a-stat .v{font-family:var(--mono);font-weight:600;font-size:15px}
+.a-stat .l{font-size:11px;color:var(--muted)}
+.weeks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wk{font-family:var(--mono);font-size:11px;background:rgba(7,14,27,.55);border:1px solid var(--line);padding:3px 7px;border-radius:6px;color:var(--muted)}
+.wk b{color:var(--amber2);font-weight:600}
+.coach{font-size:13px;color:#D5DEEE;border-left:3px solid var(--blue);padding:4px 0 4px 10px;margin:0}
+.coach b{color:var(--blue)}
+.mini-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-t th{text-align:left;color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 6px;border-bottom:1px solid var(--line)}
+.mini-t td{padding:7px 6px;border-bottom:1px solid rgba(34,53,90,.6);font-variant-numeric:tabular-nums}
+.mini-t td.num{font-family:var(--mono);font-size:12px}
+.vbar{position:relative;height:8px;background:#0A1426;border-radius:4px;border:1px solid var(--line);min-width:70px}
+.vbar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--dim)}
+.vbar .fill{position:absolute;top:0;bottom:0;border-radius:3px}
+/* form */
+.form{display:grid;gap:12px}
+.f-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label.f{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+.f input,.f select{width:100%;min-width:0;background:#0A1426;border:1px solid var(--line2);border-radius:9px;padding:10px 11px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+.f input:focus,.f select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+.f select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2393A4C3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:28px}
+.samples{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.samples span{font-size:11.5px;color:var(--dim);margin-right:2px}
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--text);border-radius:9px;padding:9px 14px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--blue);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn.chip{padding:4px 10px;font-size:11.5px;border-radius:999px;background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.3);color:var(--blue)}
+.btn.primary{background:linear-gradient(90deg,var(--blue2),#3B82F6);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.amber{background:linear-gradient(90deg,var(--amber),var(--amber2));border-color:transparent;color:#1A1203}
+.btn.amber:hover{filter:brightness(1.07);color:#000}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.err{color:var(--red);font-size:12px;min-height:16px}
+/* ranking */
+.req-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.c-skill{background:var(--blue)}.c-util{background:var(--blue2)}.c-exp{background:var(--amber)}.c-tz{background:#FDE68A}
+.cands{display:grid;gap:12px}
+.cand{border:1px solid var(--line);background:rgba(7,14,27,.45);border-radius:12px;padding:14px;position:relative}
+.cand.first{border-color:rgba(56,189,248,.55);background:linear-gradient(180deg,rgba(56,189,248,.08),rgba(7,14,27,.45));box-shadow:0 0 0 1px rgba(56,189,248,.15)}
+.cand.assigned{border-color:rgba(52,211,153,.5)}
+.c-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rank{font-family:var(--mono);font-weight:700;font-size:15px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#1B2A47;color:var(--muted);flex:none}
+.first .rank{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff}
+.c-name{font-weight:700;font-size:15px}
+.c-meta{font-size:12px;color:var(--muted)}
+.c-id{flex:1;min-width:150px}
+.score{text-align:right;flex:none}
+.score .v{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1}
+.score .v small{font-size:12px;color:var(--dim);font-weight:400}
+.score .l{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.c-facts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.fact{font-size:12px;background:#0A1426;border:1px solid var(--line);border-radius:7px;padding:4px 8px;color:var(--muted)}
+.fact b{color:var(--text);font-family:var(--mono);font-weight:600}
+.sbar{display:flex;height:14px;border-radius:7px;background:#0A1426;border:1px solid var(--line);overflow:hidden;gap:2px;padding:0}
+.sbar .seg{height:100%;min-width:2px;transition:width .4s}
+.seg-v{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.seg-v div{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg-v b{font-family:var(--mono);color:var(--text);font-weight:600}
+.c-act{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.warn{font-size:11.5px;color:var(--amber2)}
+.empty{color:var(--dim);text-align:center;padding:40px 10px;border:1px dashed var(--line2);border-radius:12px}
+/* AI panel */
+.ai-panel{margin-top:12px;border:1px solid rgba(56,189,248,.35);border-radius:11px;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(245,158,11,.05));padding:12px 14px}
+.ai-panel .ai-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.ai-panel .ai-h b{font-size:13px}
+.ai-panel p{margin:0;font-size:13px;color:#D5DEEE}
+.ai-panel .ai-foot{margin-top:8px;font-size:11px;color:var(--dim)}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(56,189,248,.25);border-top-color:var(--blue);animation:spin .8s linear infinite;display:inline-block;vertical-align:-2px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-line{font-size:12.5px;color:var(--blue)}
+.shimmer{height:8px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,#16264a,#22375f,#16264a);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.keynote{font-size:11.5px;color:var(--amber2);display:flex;align-items:center;gap:6px}
+/* table log */
+.tbl-wrap{width:100%;overflow-x:auto}
+table.log{width:100%;border-collapse:collapse;font-size:13px}
+table.log th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.log td{padding:11px 10px;border-bottom:1px solid rgba(34,53,90,.6);vertical-align:middle}
+table.log tr.sel td{background:rgba(56,189,248,.06)}
+table.log tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.rid{font-family:var(--mono);font-size:12px;color:var(--blue);white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.badge.pending{background:rgba(245,158,11,.14);color:var(--amber2);border:1px solid rgba(245,158,11,.4)}
+.badge.assigned{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+.adj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.adj input{width:62px;background:#0A1426;border:1px solid var(--line2);border-radius:7px;padding:5px 7px;color:var(--text)}
+.adj-note{font-size:11px;color:var(--green);margin-top:4px}
+/* roster */
+details.roster>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+details.roster>summary::-webkit-details-marker{display:none}
+details.roster>summary .chev{transition:.2s;display:inline-block}
+details.roster[open]>summary .chev{transform:rotate(90deg)}
+.eng{border:1px solid var(--line);border-radius:11px;background:rgba(7,14,27,.4);margin-top:10px}
+.eng-row{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(0,2.2fr) 150px 110px;gap:14px;align-items:center;padding:12px 14px;cursor:pointer}
+.eng-row:hover{background:rgba(56,189,248,.04)}
+.skills{display:flex;flex-wrap:wrap;gap:5px}
+.sk{font-size:11px;padding:2px 7px;border-radius:6px;background:#15243F;border:1px solid var(--line);color:#C6D2E6;white-space:nowrap}
+.sk b{font-family:var(--mono);color:var(--amber2);font-weight:600;margin-left:3px}
+.ubar{height:8px;border-radius:4px;background:#0A1426;border:1px solid var(--line);overflow:hidden}
+.ubar div{height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .5s}
+.ubar.hi div{background:linear-gradient(90deg,var(--amber),var(--amber2))}
+.u-txt{font-family:var(--mono);font-size:12px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
+.eng-detail{display:none;border-top:1px solid var(--line);padding:14px}
+.eng.open .eng-detail{display:block}
+.cal{display:grid;grid-template-columns:64px repeat(9,minmax(0,1fr));gap:3px;max-width:760px}
+.cal .h{font-size:10.5px;color:var(--dim);text-align:center;font-family:var(--mono)}
+.cal .d{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;align-items:center}
+.slot{height:24px;border-radius:5px;background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.25)}
+.slot.b{background:#2A3E66;border-color:#34507F}
+.slot.a{background:linear-gradient(135deg,var(--amber),var(--amber2));border-color:var(--amber2)}
+.cal-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+.cal-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.past{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.3s;background:#0F2A1F;border:1px solid rgba(52,211,153,.5);color:#D1FAE5;padding:12px 18px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);font-weight:600;font-size:13px;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.info{background:#0E2140;border-color:rgba(56,189,248,.5);color:#E0F2FE}
+footer{margin-top:36px;color:var(--dim);font-size:12px;text-align:center}
+/* responsive */
+@media (max-width:1100px){.grid-main{grid-template-columns:minmax(0,1fr)}.eng-row{grid-template-columns:minmax(160px,1fr) minmax(0,1.6fr) 130px}.eng-row .sen{display:none}}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .wrap{padding:16px 14px 50px}
+  .brand h1{font-size:17px}
+  .ai-box{width:100%;justify-content:space-between}
+  .kpi .k-v{font-size:28px}
+  .f-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  table.log thead{display:none}
+  table.log,table.log tbody,table.log tr,table.log td{display:block;width:100%}
+  table.log tr{border:1px solid var(--line);border-radius:11px;margin-bottom:10px;padding:6px 4px;background:rgba(7,14,27,.4)}
+  table.log td{border:none;padding:5px 10px;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  table.log td::before{content:attr(data-l);color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-align:left;flex:none}
+  table.log tr.sel td:first-child{box-shadow:none}
+  table.log tr.sel{border-color:var(--blue)}
+  .eng-row{grid-template-columns:minmax(0,1fr) 110px}
+  .eng-row .skills{grid-column:1/-1;order:3}
+  .cal{grid-template-columns:40px repeat(9,minmax(0,1fr));gap:2px}
+  .cal .h{font-size:9px}
+  .seg-v{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .a-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:520px){.mini-t .vcol,.mini-t .lg{display:none}.mini-t .pill{padding:2px 7px;font-size:10.5px}.mini-t th,.mini-t td{padding:7px 4px}}
+@media (max-width:420px){.f-row{grid-template-columns:minmax(0,1fr)}.kpi .k-v{font-size:26px}.score .v{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 12.5l2.6 2.5L16 9.5" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div style="min-width:0">
+      <h1>Design Engineer Resource Utilisation <span class="tag">Prototype v1</span></h1>
+      <p>Ademco Security Group · Regional Design Team (SG · MY · IN · ID) · Sample week w/c 30 Nov 2026 · All times SGT (UTC+8) unless stated</p>
+    </div>
+  </div>
+  <div class="ai-box">
+    <div>
+      <div class="lbl">AI Advisor <span class="state" id="aiState">OFF</span></div>
+      <div class="keynote" id="aiKeyNote">AI layer requires xAI API key — see build guide.</div>
+    </div>
+    <button class="switch" id="aiToggle" role="switch" aria-checked="false" aria-label="AI Advisor"></button>
+  </div>
+</header>
+
+<!-- DIRECTOR DASHBOARD -->
+<div class="sec-h"><h2><b>01</b> · Director Dashboard</h2><span class="hint">Live — recalculates on every submission, assignment and estimate revision</span></div>
+<div class="kpis">
+  <div class="card kpi"><div class="k-l">Total Engineers</div><div class="k-v" id="kpiEng">8</div><div class="k-s">4 countries · 3 time zones</div></div>
+  <div class="card kpi"><div class="k-l">Average Utilisation</div><div class="k-v" id="kpiUtil">–</div><div class="k-s" id="kpiUtilSub">of 45 bookable hrs / engineer</div></div>
+  <div class="card kpi amber"><div class="k-l">Pending Requests</div><div class="k-v" id="kpiPend">–</div><div class="k-s">awaiting ranking &amp; approval</div></div>
+  <div class="card kpi"><div class="k-l">Approved Assignments</div><div class="k-v" id="kpiAppr">–</div><div class="k-s">written to engineer calendars</div></div>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+      <div><h3>Weekly Bias Digest</h3><p class="desc">Booked vs actual logged hours, analysed over the last 4 weeks (w/c 26 Oct – w/c 16 Nov). Flags engineers whose bookings exceed actuals by more than 25% in every week.</p></div>
+      <span class="pill amber" id="biasCount">–</span>
+    </div>
+    <div class="alerts" id="biasAlerts"></div>
+  </div>
+  <div class="card">
+    <h3>Estimate Accuracy · All Engineers</h3>
+    <p class="desc">4-week totals. Positive variance = over-catering (booked more than used); negative = under-catering. Normal band ±15%.</p>
+    <div class="tbl-wrap"><table class="mini-t" id="biasTable"></table></div>
+  </div>
+</div>
+
+<!-- SALES WORKFLOW -->
+<div class="sec-h"><h2><b>02</b> · Salesperson Request &amp; Deterministic Ranking</h2><span class="hint">Scoring engine is rule-based — no AI in the ranking path</span></div>
+<div class="grid-main">
+  <div class="card">
+    <h3>New Design Request</h3>
+    <p class="desc">Submit a task and the engine instantly ranks all 8 engineers.</p>
+    <div class="samples" style="margin-bottom:12px"><span>Load sample request:</span>
+      <button class="btn chip" data-sample="0" type="button">AI analytics retrofit</button>
+      <button class="btn chip" data-sample="1" type="button">Perimeter fence PIDS</button>
+      <button class="btn chip" data-sample="2" type="button">BMS integration</button>
+    </div>
+    <form class="form" id="reqForm" novalidate>
+      <label class="f">Task Title
+        <input id="fTitle" type="text" maxlength="90" placeholder="e.g. Tuas warehouse — 64-camera CCTV layout &amp; VMS design">
+      </label>
+      <div class="f-row">
+        <label class="f">Required Skill<select id="fSkill"></select></label>
+        <label class="f">Minimum Experience Level<select id="fSen"></select></label>
+      </div>
+      <div class="f-row">
+        <label class="f">Start Day<select id="fStart"></select></label>
+        <label class="f">End Day<select id="fEnd"></select></label>
+      </div>
+      <div class="f-row">
+        <label class="f">Preferred Window (SGT)<select id="fWin"></select></label>
+        <label class="f">Estimated Hours<input id="fHours" type="number" min="2" max="24" step="1" value="8"></label>
+      </div>
+      <div class="err" id="fErr"></div>
+      <button class="btn primary" type="submit" id="submitBtn">Submit Request &amp; Rank Engineers</button>
+    </form>
+  </div>
+
+  <div class="card" id="rankCard">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+      <div><h3>Top 3 Candidates</h3><p class="desc" id="rankDesc">Select a request from the log to see its ranking.</p></div>
+      <span class="pill blue">Deterministic · 100-pt model</span>
+    </div>
+    <div class="req-sum" id="reqSum"></div>
+    <div class="legend">
+      <span><i class="c-skill"></i>Skill match 40%</span>
+      <span><i class="c-util"></i>Utilisation headroom 30%</span>
+      <span><i class="c-exp"></i>Experience 20%</span>
+      <span><i class="c-tz"></i>Time-zone fit 10%</span>
+    </div>
+    <div class="cands" id="cands"><div class="empty">No request selected.</div></div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div class="sec-h"><h2><b>03</b> · Request Log</h2><span class="hint">Click “View Ranking” on any request · Adjust estimates mid-task without penalty</span></div>
+<div class="card">
+  <div class="tbl-wrap">
+    <table class="log" id="logTable">
+      <thead><tr><th>ID</th><th>Task Title</th><th>Skill</th><th>Seniority</th><th>Window</th><th>Est. Hours</th><th>Status</th><th>Assigned Engineer</th><th>Actions</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ROSTER -->
+<div class="sec-h"><h2><b>04</b> · Team Roster &amp; Availability Matrix</h2><span class="hint">Click an engineer to inspect weekly free / booked blocks (local time)</span></div>
+<div class="card">
+  <details class="roster" id="roster" open>
+    <summary><div><h3 style="margin:0">8 Design Engineers <span class="chev" style="color:var(--blue)">›</span></h3><p class="desc" style="margin:2px 0 0">Skills (proficiency 1–5), seniority, live utilisation and Mon–Fri 09:00–18:00 local calendars.</p></div><span class="pill grey" id="rosterHint">Click to collapse</span></summary>
+    <div id="rosterList"></div>
+  </details>
+</div>
+
+<footer>Prototype v1 · Mock data only — no live Google Sheets or Calendar connections · AI Advisor is simulated and advisory only · © Ademco Security Group</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= MOCK DATA LAYER ================= */
+var DAYS=["Mon","Tue","Wed","Thu","Fri"];
+var DAY_LONG=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+var HOURS=[9,10,11,12,13,14,15,16,17]; // local slot start hours, 09:00–18:00
+var SLOTS_PER_WEEK=45;
+var SENIORITY=["","Junior","Mid-Level","Senior","Principal"];
+var SKILLS=["CCTV & VMS Design","Access Control Systems","AutoCAD / BIM","Network Architecture","AI Video Analytics","Perimeter Intrusion Design","BMS Integration","Fire & Life Safety"];
+var WINDOWS={morning:{label:"Morning 09:00–13:00 SGT",short:"Morning",s:9,e:13},afternoon:{label:"Afternoon 13:00–18:00 SGT",short:"Afternoon",s:13,e:18},full:{label:"Full Day 09:00–18:00 SGT",short:"Full Day",s:9,e:18}};
+var WEEKS=["w/c 26 Oct","w/c 2 Nov","w/c 9 Nov","w/c 16 Nov"];
+
+function hist(b,a){return b.map(function(x,i){return {week:WEEKS[i],bookedHours:x,actualHours:a[i]};});}
+
+// pattern digits: 0 = free, n = booked on projects[n-1]
+var RAW=[
+ {id:"ENG-01",name:"Tan Wei Ming",first:"Wei Ming",country:"Singapore",flag:"SG",timezone:"Asia/Singapore (UTC+8)",utcOffset:8,seniority:4,
+  skills:[["CCTV & VMS Design",5],["Network Architecture",4],["AI Video Analytics",4],["AutoCAD / BIM",3]],
+  projects:["Marina Bay tower VMS upgrade","MRT depot design review"],
+  pattern:["111101100","110022110","011111100","111100022","111100000"],
+  history:hist([38,40,36,39],[37,38.5,35,37.5]),
+  pastTasks:[{t:"Marina Bay financial tower — 240-camera VMS migration",skill:"CCTV & VMS Design"},{t:"Changi cargo terminal — CCTV coverage & storage sizing",skill:"CCTV & VMS Design"},{t:"Sentosa resort — security VLAN and NVR network design",skill:"Network Architecture"}]},
+ {id:"ENG-02",name:"Nurul Aisyah binte Rahman",first:"Nurul",country:"Singapore",flag:"SG",timezone:"Asia/Singapore (UTC+8)",utcOffset:8,seniority:2,
+  skills:[["Access Control Systems",4],["AutoCAD / BIM",4],["Fire & Life Safety",3],["CCTV & VMS Design",2]],
+  projects:["Punggol campus door schedule","HDB hub BIM coordination"],
+  pattern:["110000110","001111000","110000220","000011100","220000000"],
+  history:hist([30,28,32,29],[28.5,27,30,28]),
+  pastTasks:[{t:"Punggol polytechnic — 180-door access control schedule",skill:"Access Control Systems"},{t:"Tampines HDB hub — Revit security layer coordination",skill:"AutoCAD / BIM"},{t:"Jurong hospital wing — fire alarm interface drawings",skill:"Fire & Life Safety"}]},
+ {id:"ENG-03",name:"Muhammad Hafiz bin Ismail",first:"Hafiz",country:"Malaysia",flag:"MY",timezone:"Asia/Kuala_Lumpur (UTC+8)",utcOffset:8,seniority:3,
+  skills:[["Perimeter Intrusion Design",5],["CCTV & VMS Design",4],["AutoCAD / BIM",3],["Access Control Systems",3]],
+  projects:["Port Klang perimeter study","Penang fab CCTV layout"],
+  pattern:["111122220","111111000","022221111","111100222","111111100"],
+  history:hist([38,36,40,37],[29,28,30,28]),
+  pastTasks:[{t:"Port Klang container terminal — 3.2 km fence-mounted PIDS",skill:"Perimeter Intrusion Design"},{t:"Penang semiconductor fab — 96-camera CCTV layout",skill:"CCTV & VMS Design"},{t:"Johor data centre — vehicle barrier and turnstile design",skill:"Access Control Systems"}]},
+ {id:"ENG-04",name:"Chong Mei Ling",first:"Mei Ling",country:"Malaysia",flag:"MY",timezone:"Asia/Kuala_Lumpur (UTC+8)",utcOffset:8,seniority:1,
+  skills:[["AutoCAD / BIM",4],["Access Control Systems",2],["BMS Integration",2],["CCTV & VMS Design",2]],
+  projects:["KL Sentral drawing set","Cyberjaya as-builts"],
+  pattern:["000110000","110000000","000022000","100000110","000000000"],
+  history:hist([18,20,16,22],[19.5,21,17.5,23]),
+  pastTasks:[{t:"KL Sentral office tower — security device drawing set",skill:"AutoCAD / BIM"},{t:"Cyberjaya campus — access control as-built mark-ups",skill:"Access Control Systems"}]},
+ {id:"ENG-05",name:"Arjun Raghavan",first:"Arjun",country:"India",flag:"IN",timezone:"Asia/Kolkata (UTC+5:30)",utcOffset:5.5,seniority:3,
+  skills:[["Network Architecture",5],["AI Video Analytics",4],["CCTV & VMS Design",3],["BMS Integration",2]],
+  projects:["Bengaluru tech park network","Analytics PoC (Chennai)"],
+  pattern:["111100220","001111000","111100011","220011100","111000000"],
+  history:hist([34,36,33,35],[26.5,28,25.5,27]),
+  pastTasks:[{t:"Bengaluru tech park — redundant security network core",skill:"Network Architecture"},{t:"Chennai logistics park — AI loitering & ANPR analytics PoC",skill:"AI Video Analytics"},{t:"Hyderabad campus — camera bandwidth and storage model",skill:"CCTV & VMS Design"}]},
+ {id:"ENG-06",name:"Priya Venkatesh",first:"Priya",country:"India",flag:"IN",timezone:"Asia/Kolkata (UTC+5:30)",utcOffset:5.5,seniority:2,
+  skills:[["BMS Integration",5],["Fire & Life Safety",4],["AutoCAD / BIM",3],["Access Control Systems",2]],
+  projects:["Pune hospital BMS points","Mumbai mall F&LS review"],
+  pattern:["110000000","000222200","110000110","000011000","022200000"],
+  history:hist([26,28,24,27],[27.5,29,26,28]),
+  pastTasks:[{t:"Pune hospital — BACnet integration of security & HVAC alarms",skill:"BMS Integration"},{t:"Mumbai mall — fire & life safety cause-and-effect matrix",skill:"Fire & Life Safety"},{t:"Gurugram office — BMS points schedule in Revit",skill:"AutoCAD / BIM"}]},
+ {id:"ENG-07",name:"Budi Santoso",first:"Budi",country:"Indonesia",flag:"ID",timezone:"Asia/Jakarta (UTC+7)",utcOffset:7,seniority:3,
+  skills:[["Access Control Systems",5],["Perimeter Intrusion Design",3],["BMS Integration",3],["Fire & Life Safety",2]],
+  projects:["Jakarta bank HQ access","Surabaya plant fence study"],
+  pattern:["111100000","001111110","110022000","000111100","111000000"],
+  history:hist([32,30,34,31],[31,29.5,32,30]),
+  pastTasks:[{t:"Jakarta bank HQ — 320-reader access control & lift integration",skill:"Access Control Systems"},{t:"Surabaya plant — perimeter zoning and gatehouse design",skill:"Perimeter Intrusion Design"},{t:"Bekasi warehouse — BMS-linked door alarms",skill:"BMS Integration"}]},
+ {id:"ENG-08",name:"Siti Rahayu",first:"Siti",country:"Indonesia",flag:"ID",timezone:"Asia/Jakarta (UTC+7)",utcOffset:7,seniority:1,
+  skills:[["AI Video Analytics",3],["CCTV & VMS Design",3],["Network Architecture",2],["AutoCAD / BIM",2]],
+  projects:["Bandung retail analytics","Jakarta MRT camera review"],
+  pattern:["000000110","110000000","000011000","001100000","000000000"],
+  history:hist([20,18,22,19],[21.5,19,23.5,20]),
+  pastTasks:[{t:"Bandung retail chain — people-counting analytics configuration",skill:"AI Video Analytics"},{t:"Jakarta MRT station — camera field-of-view review",skill:"CCTV & VMS Design"}]}
+];
+
+var engineers=RAW.map(function(r){
+  var avail=r.pattern.map(function(p){
+    return p.split("").map(function(ch){var n=+ch;return n===0?null:{type:"existing",label:r.projects[n-1]};});
+  });
+  return {id:r.id,name:r.name,first:r.first,country:r.country,flag:r.flag,timezone:r.timezone,utcOffset:r.utcOffset,
+    skills:r.skills.map(function(s){return {name:s[0],proficiency:s[1]};}),
+    seniority:r.seniority,availability:avail,utilisation:0,history:r.history,pastTasks:r.pastTasks};
+});
+function recalcUtil(e){var b=0;e.availability.forEach(function(d){d.forEach(function(s){if(s)b++;});});e.utilisation=Math.round(b/SLOTS_PER_WEEK*1000)/10;return e.utilisation;}
+engineers.forEach(recalcUtil);
+var baselineAvg=avgUtil();
+
+var requests=[
+ {id:"REQ-1040",title:"Jakarta data centre — access control & mantrap design",skill:"Access Control Systems",seniority:3,start:0,end:2,win:"full",hours:10,status:"Pending",assignee:null,adjustments:[]},
+ {id:"REQ-1041",title:"Changi logistics hub — CCTV layout refresh (48 cameras)",skill:"CCTV & VMS Design",seniority:3,start:1,end:3,win:"morning",hours:12,status:"Pending",assignee:null,adjustments:[]}
+];
+var nextId=1042;
+var selectedId=null;
+var aiOn=false;var aiTimer=null;var aiRun=0;
+
+var SAMPLES=[
+ {title:"Sentosa resort — AI video analytics retrofit (crowd & loitering)",skill:"AI Video Analytics",seniority:2,start:0,end:2,win:"afternoon",hours:14},
+ {title:"Tuas industrial estate — perimeter fence PIDS design (1.8 km)",skill:"Perimeter Intrusion Design",seniority:3,start:2,end:4,win:"morning",hours:16},
+ {title:"Kuala Lumpur hospital — security-to-BMS alarm integration",skill:"BMS Integration",seniority:2,start:1,end:4,win:"full",hours:10}
+];
+
+/* ================= HELPERS ================= */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function fmt(n,d){return (Math.round(n*Math.pow(10,d||0))/Math.pow(10,d||0)).toFixed(d||0);}
+function hh(x){var h=Math.floor(x),m=Math.round((x-h)*60);return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;}
+function avgUtil(){return engineers.reduce(function(a,e){return a+e.utilisation;},0)/engineers.length;}
+function engById(id){for(var i=0;i<engineers.length;i++)if(engineers[i].id===id)return engineers[i];return null;}
+function reqById(id){for(var i=0;i<requests.length;i++)if(requests[i].id===id)return requests[i];return null;}
+function prof(e,skill){for(var i=0;i<e.skills.length;i++)if(e.skills[i].name===skill)return e.skills[i].proficiency;return 0;}
+function sgtShift(e){return 8-e.utcOffset;}
+function overlap(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c));}
+function dayRange(r){return DAYS[r.start]+(r.end!==r.start?"–"+DAYS[r.end]:"");}
+
+/* ================= BIAS ANALYSIS (data-driven) ================= */
+function biasFor(e){
+  var weekly=e.history.map(function(h){return (h.bookedHours-h.actualHours)/h.actualHours*100;});
+  var tb=e.history.reduce(function(a,h){return a+h.bookedHours;},0);
+  var ta=e.history.reduce(function(a,h){return a+h.actualHours;},0);
+  var v=(tb-ta)/ta*100;
+  var flagged=weekly.every(function(w){return w>25;});
+  var status=flagged?"flag":(v<-5?"under":(Math.abs(v)<=15?"normal":"watch"));
+  return {weekly:weekly,booked:tb,actual:ta,variance:v,flagged:flagged,status:status,weeklyExcess:(tb-ta)/e.history.length};
+}
+
+/* ================= SCORING ENGINE (deterministic) ================= */
+function freeInWindow(e,r){
+  var w=WINDOWS[r.win],sh=sgtShift(e),t=0;
+  for(var d=r.start;d<=r.end;d++)HOURS.forEach(function(h,i){if(!e.availability[d][i])t+=overlap(h+sh,h+sh+1,w.s,w.e);});
+  return t;
+}
+function scoreEngineer(e,r){
+  var p=prof(e,r.skill);
+  var skill=p/5*40;
+  var util=(100-e.utilisation)/100*30;
+  var diff=e.seniority-r.seniority;
+  var exp=diff>=0?20:(diff===-1?10:4);
+  var w=WINDOWS[r.win],sh=sgtShift(e);
+  var tzOv=overlap(9+sh,18+sh,w.s,w.e);
+  var tz=tzOv/(w.e-w.s)*10;
+  return {engineer:e,proficiency:p,skill:skill,util:util,exp:exp,tz:tz,tzOverlap:tzOv,total:skill+util+exp+tz,free:freeInWindow(e,r)};
+}
+function rank(r){
+  return engineers.map(function(e){return scoreEngineer(e,r);}).sort(function(a,b){
+    var d=Math.round(b.total*100)-Math.round(a.total*100);
+    if(d!==0)return d;
+    if(b.skill!==a.skill)return b.skill-a.skill;
+    return a.engineer.id<b.engineer.id?-1:1;
+  });
+}
+
+/* ================= CALENDAR WRITES ================= */
+function bookSlots(e,r,hours){
+  var need=Math.ceil(hours),w=WINDOWS[r.win],sh=sgtShift(e),tiers=[[],[],[]];
+  for(var d=0;d<5;d++)HOURS.forEach(function(h,i){
+    if(e.availability[d][i])return;
+    var inRange=d>=r.start&&d<=r.end,inWin=overlap(h+sh,h+sh+1,w.s,w.e)>0;
+    if(inRange&&inWin)tiers[0].push([d,i]);else if(inRange)tiers[1].push([d,i]);else if(d>=r.start)tiers[2].push([d,i]);
+  });
+  var all=tiers[0].concat(tiers[1],tiers[2]),booked=0;
+  for(var k=0;k<all.length&&booked<need;k++){e.availability[all[k][0]][all[k][1]]={type:"assigned",label:r.id+" · "+r.title,reqId:r.id};booked++;}
+  return {booked:booked,carry:need-booked};
+}
+function releaseSlots(e,reqId){e.availability.forEach(function(d,di){d.forEach(function(s,i){if(s&&s.reqId===reqId)e.availability[di][i]=null;});});}
+
+function assign(reqId,engId,silent){
+  var r=reqById(reqId),e=engById(engId);if(!r||!e||r.status!=="Pending")return;
+  var before=e.utilisation;
+  var res=bookSlots(e,r,r.hours);
+  recalcUtil(e);
+  r.status="Assigned";r.assignee=e.id;r.booked=res.booked;r.carry=res.carry;r.utilBefore=before;
+  renderAll(["kpiPend","kpiAppr","kpiUtil"]);
+  if(!silent){
+    toast("✓ "+e.name+" assigned to "+r.id+" · Assignment written to calendar · Request log updated · Salesperson notified"+(res.carry>0?" · "+res.carry+" h carried to next week":""));
+    openEngineer(e.id);
+  }
+}
+function adjustEstimate(reqId,newHours){
+  var r=reqById(reqId);if(!r||r.status!=="Assigned")return;
+  newHours=Math.round(+newHours);
+  if(!(newHours>=1&&newHours<=40)){toast("Please enter a revised estimate between 1 and 40 hours.","info");return;}
+  if(newHours===r.hours){toast("Estimate unchanged.","info");return;}
+  var e=engById(r.assignee),old=r.hours;
+  releaseSlots(e,r.id);
+  var res=bookSlots(e,r,newHours);
+  r.hours=newHours;r.booked=res.booked;r.carry=res.carry;
+  r.adjustments.push({from:old,to:newHours});
+  recalcUtil(e);
+  renderAll(["kpiUtil"]);
+  var freed=old-newHours;
+  toast("Estimate revised mid-task ("+old+" h → "+newHours+" h) · "+(freed>0?freed+" h released back to the team · ":"Calendar extended · ")+"No penalty recorded — logged as healthy recalibration","info");
+}
+
+/* ================= RENDERING ================= */
+var lastKpi={};
+function renderKpis(flash){
+  var pend=requests.filter(function(r){return r.status==="Pending";}).length;
+  var appr=requests.filter(function(r){return r.status==="Assigned";}).length;
+  var av=avgUtil(),delta=av-baselineAvg;
+  var vals={kpiEng:String(engineers.length),kpiUtil:fmt(av,1)+"%",kpiPend:String(pend),kpiAppr:String(appr)};
+  Object.keys(vals).forEach(function(k){
+    var el=$(k);
+    if(el.textContent!==vals[k]){el.textContent=vals[k];if(flash&&lastKpi[k]!==undefined){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");}}
+    lastKpi[k]=vals[k];
+  });
+  $("kpiUtilSub").innerHTML=Math.abs(delta)<0.05?"of 45 bookable hrs / engineer":(delta>0?'<span class="up">▲ +'+fmt(delta,1)+' pts</span> since start of session':'<span class="down">▼ '+fmt(delta,1)+' pts</span> since start of session');
+}
+
+function renderBias(){
+  var rows=engineers.map(function(e){return {e:e,b:biasFor(e)};});
+  var flagged=rows.filter(function(x){return x.b.flagged;});
+  $("biasCount").textContent=flagged.length+" engineer"+(flagged.length===1?"":"s")+" flagged >25%";
+  $("biasAlerts").innerHTML=flagged.length?flagged.map(function(x){
+    var e=x.e,b=x.b;
+    return '<div class="alert" data-testid="bias-alert" data-eng="'+e.id+'">'+
+      '<div class="a-top"><div><div class="a-name">'+esc(e.name)+'</div><div class="a-meta">'+esc(e.country)+' · '+SENIORITY[e.seniority]+' · '+esc(e.timezone)+'</div></div>'+
+      '<span class="pill amber">+'+fmt(b.variance,1)+'% over-catering</span></div>'+
+      '<div class="a-stats"><div class="a-stat"><div class="v">'+fmt(b.booked,1)+' h</div><div class="l">Booked (4 wks)</div></div>'+
+      '<div class="a-stat"><div class="v">'+fmt(b.actual,1)+' h</div><div class="l">Actual logged</div></div>'+
+      '<div class="a-stat"><div class="v">~'+fmt(b.weeklyExcess,1)+' h</div><div class="l">Excess / week</div></div></div>'+
+      '<div class="weeks">'+b.weekly.map(function(w,i){return '<span class="wk">'+WEEKS[i]+' <b>+'+fmt(w,0)+'%</b></span>';}).join("")+'</div>'+
+      '<p class="coach"><b>Plain-English alert:</b> '+esc(e.first)+'’s bookings have run more than 25% above logged hours in every one of the last 4 weeks. This is a planning-accuracy signal, not a performance concern — '+esc(e.first)+' is likely padding estimates to protect quality. <b>Coaching note:</b> in your next 1:1, encourage '+esc(e.first)+' to revise estimates mid-task once work is tracking ahead of plan; revisions carry no penalty and return roughly '+fmt(b.weeklyExcess,0)+' hours a week to the team.</p>'+
+    '</div>';
+  }).join(""):'<div class="empty">No engineers exceed the 25% threshold this period.</div>';
+  var sorted=rows.slice().sort(function(a,b){return b.b.variance-a.b.variance;});
+  $("biasTable").innerHTML='<thead><tr><th>Engineer</th><th>Booked</th><th>Actual</th><th>Variance</th><th class="vcol" style="width:28%">−30% · 0 · +30%</th><th>Status</th></tr></thead><tbody>'+
+    sorted.map(function(x){
+      var v=x.b.variance,pct=Math.min(Math.abs(v),30)/30*50,col=x.b.flagged?"var(--amber)":(v<0?"var(--green)":"var(--blue)");
+      var fill=v>=0?'left:50%;width:'+pct+'%':'right:50%;width:'+pct+'%';
+      var st=x.b.flagged?'<span class="pill amber">Flagged</span>':(x.b.status==="under"?'<span class="pill green"><span class="lg">Slightly </span>Under</span>':'<span class="pill grey">Normal</span>');
+      return '<tr><td>'+esc(x.e.name)+'</td><td class="num">'+fmt(x.b.booked,1)+'</td><td class="num">'+fmt(x.b.actual,1)+'</td><td class="num" style="color:'+col+'">'+(v>=0?"+":"")+fmt(v,1)+'%</td><td class="vcol"><div class="vbar"><div class="mid"></div><div class="fill" style="'+fill+';background:'+col+'"></div></div></td><td>'+st+'</td></tr>';
+    }).join("")+'</tbody>';
+}
+
+function renderLog(){
+  $("logBody").innerHTML=requests.slice().reverse().map(function(r){
+    var e=r.assignee?engById(r.assignee):null;
+    var actions='<button class="btn sm" data-view="'+r.id+'" type="button">View Ranking</button>';
+    var adjHtml="";
+    if(r.status==="Assigned"){
+      adjHtml='<div class="adj"><input type="number" min="1" max="40" value="'+r.hours+'" aria-label="Revised estimate for '+r.id+'" data-adjin="'+r.id+'"><button class="btn sm amber" data-adj="'+r.id+'" type="button">Adjust Estimate (Mid-Task)</button></div>'+
+        (r.adjustments.length?'<div class="adj-note">Revised '+r.adjustments.map(function(a){return a.from+'→'+a.to+' h';}).join(", ")+' · no penalty</div>':'');
+    }
+    return '<tr class="'+(r.id===selectedId?"sel":"")+'" data-row="'+r.id+'">'+
+      '<td data-l="ID"><span class="rid">'+r.id+'</span></td>'+
+      '<td data-l="Task Title"><b style="font-weight:600">'+esc(r.title)+'</b></td>'+
+      '<td data-l="Skill">'+esc(r.skill)+'</td>'+
+      '<td data-l="Seniority">'+SENIORITY[r.seniority]+'+</td>'+
+      '<td data-l="Window">'+dayRange(r)+' · '+WINDOWS[r.win].short+'</td>'+
+      '<td data-l="Est. Hours" class="mono">'+r.hours+' h</td>'+
+      '<td data-l="Status"><span class="badge '+r.status.toLowerCase()+'" data-testid="status">'+r.status+'</span></td>'+
+      '<td data-l="Assigned Engineer">'+(e?esc(e.name):'<span style="color:var(--dim)">—</span>')+'</td>'+
+      '<td data-l="Actions"><div class="acts" style="display:grid;gap:6px;justify-items:end;margin-left:auto">'+actions+adjHtml+'</div></td></tr>';
+  }).join("");
+}
+
+function renderRanking(){
+  var r=reqById(selectedId);
+  if(!r){$("cands").innerHTML='<div class="empty">No request selected.</div>';$("reqSum").innerHTML="";return;}
+  var ranked=rank(r),top=ranked.slice(0,3);
+  $("rankDesc").innerHTML='Ranking for <span class="rid">'+r.id+'</span> — '+esc(r.title)+(r.status==="Assigned"?' · <span style="color:var(--green)">re-scored against current utilisation</span>':'');
+  $("reqSum").innerHTML='<span class="pill grey">'+esc(r.skill)+'</span><span class="pill grey">'+SENIORITY[r.seniority]+' or above</span><span class="pill grey">'+DAY_LONG[r.start]+(r.end!==r.start?' – '+DAY_LONG[r.end]:'')+'</span><span class="pill grey">'+WINDOWS[r.win].label+'</span><span class="pill grey">'+r.hours+' h estimate</span>'+(r.status==="Assigned"?'<span class="pill green">Assigned · '+esc(engById(r.assignee).name)+'</span>':'');
+  $("cands").innerHTML=top.map(function(c,i){
+    var e=c.engineer,isAssignee=r.assignee===e.id;
+    var segs=[["skill","Skill match",c.skill,40],["util","Utilisation headroom",c.util,30],["exp","Experience",c.exp,20],["tz","Time-zone fit",c.tz,10]];
+    var bar='<div class="sbar" data-testid="score-bar" role="img" aria-label="Score breakdown">'+segs.map(function(s){return '<div class="seg c-'+s[0]+'" data-seg="'+s[0]+'" style="width:'+s[2]+'%" title="'+s[1]+': '+fmt(s[2],1)+' / '+s[3]+' pts"></div>';}).join("")+'</div>';
+    var segv='<div class="seg-v">'+segs.map(function(s){return '<div title="'+s[1]+'"><i class="c-'+s[0]+'" style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px"></i>'+s[1].split(" ")[0]+' <b>'+fmt(s[2],1)+'</b>/'+s[3]+'</div>';}).join("")+'</div>';
+    var warn=c.proficiency===0?'<span class="warn">⚠ Does not list '+esc(r.skill)+'</span>':(c.free<r.hours?'<span class="warn">⚠ '+fmt(c.free,1)+' h free in window vs '+r.hours+' h estimate — overflow booked outside window</span>':'<span style="font-size:11.5px;color:var(--muted)">Proficiency '+c.proficiency+'/5 · '+SENIORITY[e.seniority]+' · '+fmt(c.tzOverlap,1)+' h daily overlap with window</span>');
+    var btn=r.status==="Pending"?'<button class="btn primary sm" data-approve="'+e.id+'" data-testid="approve" type="button">Approve &amp; Assign</button>':(isAssignee?'<span class="pill green">✓ Assigned</span>':'<button class="btn sm" disabled type="button">Request closed</button>');
+    return '<div class="cand'+(i===0?" first":"")+(isAssignee?" assigned":"")+'" data-testid="candidate" data-eng="'+e.id+'">'+
+      '<div class="c-top"><div class="rank">#'+(i+1)+'</div><div class="c-id"><div class="c-name" data-testid="cand-name">'+esc(e.name)+'</div><div class="c-meta">'+esc(e.country)+' · '+esc(e.timezone)+'</div></div>'+
+      '<div class="score"><div class="v" data-testid="cand-score">'+fmt(c.total,1)+'<small> /100</small></div><div class="l">Total score</div></div></div>'+
+      '<div class="c-facts"><span class="fact">Utilisation <b data-testid="cand-util">'+fmt(e.utilisation,1)+'%</b></span><span class="fact">Free in window <b>'+fmt(c.free,1)+' h</b></span><span class="fact">'+esc(r.skill)+' <b>'+c.proficiency+'/5</b></span></div>'+
+      bar+segv+
+      '<div class="c-act">'+warn+btn+'</div>'+
+      (i===0?'<div id="aiSlot"></div>':'')+
+    '</div>';
+  }).join("");
+  renderAI(top[0],r,true);
+}
+
+/* ================= AI ADVISOR (simulated) ================= */
+function aiReasoning(c,r){
+  var e=c.engineer,b=biasFor(e);
+  var similar=e.pastTasks.filter(function(t){return t.skill===r.skill;});
+  var ref=similar.length?similar[0]:e.pastTasks[0];
+  var s1=e.first+" is the strongest fit for “"+r.title+"”: "+(c.proficiency?"they hold "+c.proficiency+"/5 proficiency in "+r.skill+" and ":"although "+r.skill+" is not a listed skill, they ")+(similar.length?"recently delivered directly comparable work — “"+ref.t+"”"+(similar.length>1?" and “"+similar[1].t+"”":"")+".":"bring adjacent experience from “"+ref.t+"”.");
+  var head=c.free>=r.hours?"so the booking fits without displacing existing commitments":"so roughly "+fmt(r.hours-c.free,1)+" h would spill outside the preferred window";
+  var s2="At "+fmt(e.utilisation,1)+"% utilisation they have "+fmt(c.free,1)+" free hours inside the "+WINDOWS[r.win].short.toLowerCase()+" SGT window ("+dayRange(r)+") against a "+r.hours+"-hour estimate, "+head+".";
+  var s3=b.flagged?"One watch-point: their 4-week bookings have run about "+fmt(b.variance,0)+"% above logged actuals, so the "+r.hours+"-hour estimate may be generous — agree a midpoint check-in and invite a no-penalty mid-task estimate adjustment.":
+    "Their 4-week estimate accuracy is "+(Math.abs(b.variance)<=5?"excellent":"sound")+" (booked hours "+(b.variance>=0?"+":"")+fmt(b.variance,1)+"% vs actuals), so the "+r.hours+"-hour estimate can be taken largely at face value.";
+  return s1+" "+s2+" "+s3;
+}
+function renderAI(topCand,r,fresh){
+  var slot=$("aiSlot");if(!slot)return;
+  clearTimeout(aiTimer);
+  if(!aiOn){slot.innerHTML="";return;}
+  var run=++aiRun;
+  slot.innerHTML='<div class="ai-panel" data-testid="ai-loading"><div class="loading-line"><span class="spinner"></span>Querying Grok API (<span class="mono">grok-4.7</span>) — analysing candidate history…</div><div class="shimmer"></div><div class="shimmer" style="width:70%"></div></div>';
+  aiTimer=setTimeout(function(){
+    if(run!==aiRun||!aiOn)return;
+    var s=$("aiSlot");if(!s)return;
+    s.innerHTML='<div class="ai-panel" data-testid="ai-panel"><div class="ai-h"><b>✦ AI Reasoning (Simulated Advisory)</b><span class="pill amber">Simulated · Advisory Only · Ranking Unchanged</span></div><p data-testid="ai-text">'+esc(aiReasoning(topCand,r))+'</p><div class="ai-foot">AI layer requires xAI API key — see build guide. Deterministic score and order above are unaffected by this annotation.</div></div>';
+  },1500);
+}
+function setAI(on){
+  aiOn=on;
+  $("aiToggle").setAttribute("aria-checked",on?"true":"false");
+  var st=$("aiState");st.textContent=on?"ON":"OFF";st.classList.toggle("on",on);
+  if(selectedId){var r=reqById(selectedId);renderAI(rank(r)[0],r,true);}
+  if(!selectedId&&on)toast("AI Advisor on — select or submit a request to see simulated reasoning.","info");
+}
+
+/* ================= ROSTER ================= */
+var openSet={};
+function renderRoster(){
+  $("rosterList").innerHTML=engineers.map(function(e){
+    var cal='<div class="cal"><div></div>'+HOURS.map(function(h){return '<div class="h">'+(h<10?"0":"")+h+'</div>';}).join("")+
+      e.availability.map(function(d,di){return '<div class="d">'+DAYS[di]+'</div>'+d.map(function(s,i){
+        var t=HOURS[i],sg=t+sgtShift(e),tip=DAYS[di]+" "+hh(t)+"–"+hh(t+1)+" local ("+hh(sg)+" SGT) · "+(s?(s.type==="assigned"?"New assignment: ":"Booked: ")+s.label:"Free");
+        return '<div class="slot'+(s?(s.type==="assigned"?" a":" b"):"")+'" title="'+esc(tip)+'"></div>';}).join("");}).join("")+'</div>';
+    var free=0;e.availability.forEach(function(d){d.forEach(function(s){if(!s)free++;});});
+    return '<div class="eng'+(openSet[e.id]?" open":"")+'" data-engcard="'+e.id+'">'+
+      '<div class="eng-row" data-toggle="'+e.id+'" role="button" tabindex="0" aria-expanded="'+(openSet[e.id]?"true":"false")+'">'+
+        '<div><div style="font-weight:700">'+esc(e.name)+'</div><div class="c-meta">'+e.flag+' · '+esc(e.country)+' · '+esc(e.timezone)+'</div></div>'+
+        '<div class="skills">'+e.skills.map(function(s){return '<span class="sk">'+esc(s.name)+'<b>'+s.proficiency+'</b></span>';}).join("")+'</div>'+
+        '<div><div class="u-txt"><span>Utilisation</span><b data-testid="roster-util" data-eng="'+e.id+'">'+fmt(e.utilisation,1)+'%</b></div><div class="ubar'+(e.utilisation>=75?" hi":"")+'"><div style="width:'+e.utilisation+'%"></div></div></div>'+
+        '<div class="sen"><span class="pill grey">'+SENIORITY[e.seniority]+'</span></div>'+
+      '</div>'+
+      '<div class="eng-detail"><div class="cal-leg"><span><i style="background:rgba(52,211,153,.25);border:1px solid rgba(52,211,153,.5)"></i>Free</span><span><i style="background:#2A3E66"></i>Booked</span><span><i style="background:var(--amber)"></i>New assignment (this session)</span><span>'+free+' of 45 h free · local time ('+esc(e.timezone)+')</span></div>'+cal+
+      '<div style="font-size:12px;color:var(--muted);margin-top:10px"><b style="color:var(--text)">Recent tasks:</b></div><ul class="past">'+e.pastTasks.map(function(t){return '<li>'+esc(t.t)+'</li>';}).join("")+'</ul></div>'+
+    '</div>';
+  }).join("");
+}
+function openEngineer(id){openSet[id]=true;renderRoster();}
+
+/* ================= TOAST ================= */
+var toastT;
+function toast(msg,kind){var t=$("toast");t.textContent=msg;t.className="toast show"+(kind?" "+kind:"");clearTimeout(toastT);toastT=setTimeout(function(){t.className="toast"+(kind?" "+kind:"");},4200);}
+
+function renderAll(){renderKpis(true);renderLog();renderRanking();renderRoster();}
+
+/* ================= FORM ================= */
+function initForm(){
+  $("fSkill").innerHTML=SKILLS.map(function(s){return '<option>'+esc(s)+'</option>';}).join("");
+  $("fSen").innerHTML=SENIORITY.slice(1).map(function(s,i){return '<option value="'+(i+1)+'"'+(i===1?" selected":"")+'>'+s+'</option>';}).join("");
+  $("fStart").innerHTML=DAY_LONG.map(function(d,i){return '<option value="'+i+'">'+d+'</option>';}).join("");
+  $("fEnd").innerHTML=DAY_LONG.map(function(d,i){return '<option value="'+i+'"'+(i===2?" selected":"")+'>'+d+'</option>';}).join("");
+  $("fWin").innerHTML=Object.keys(WINDOWS).map(function(k){return '<option value="'+k+'"'+(k==="full"?" selected":"")+'>'+WINDOWS[k].label+'</option>';}).join("");
+  document.querySelectorAll("[data-sample]").forEach(function(b){b.addEventListener("click",function(){
+    var s=SAMPLES[+b.getAttribute("data-sample")];
+    $("fTitle").value=s.title;$("fSkill").value=s.skill;$("fSen").value=s.seniority;$("fStart").value=s.start;$("fEnd").value=s.end;$("fWin").value=s.win;$("fHours").value=s.hours;$("fErr").textContent="";
+  });});
+  $("reqForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var title=$("fTitle").value.trim(),start=+$("fStart").value,end=+$("fEnd").value,hours=+$("fHours").value;
+    var err="";
+    if(!title)err="Please enter a task title.";
+    else if(end<start)err="End day must be on or after the start day.";
+    else if(!(hours>=2&&hours<=24)||Math.round(hours)!==hours)err="Estimated hours must be a whole number between 2 and 24.";
+    $("fErr").textContent=err;if(err)return;
+    var r={id:"REQ-"+(nextId++),title:title,skill:$("fSkill").value,seniority:+$("fSen").value,start:start,end:end,win:$("fWin").value,hours:hours,status:"Pending",assignee:null,adjustments:[]};
+    requests.push(r);selectedId=r.id;
+    renderAll();
+    $("fTitle").value="";
+    toast(r.id+" submitted · ranked against all 8 engineers","info");
+    if(window.innerWidth<1100)$("rankCard").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-view],[data-approve],[data-adj],[data-toggle]");if(!t)return;
+  if(t.hasAttribute("data-view")){selectedId=t.getAttribute("data-view");renderLog();renderRanking();$("rankCard").scrollIntoView({behavior:"smooth",block:"start"});}
+  else if(t.hasAttribute("data-approve")){assign(selectedId,t.getAttribute("data-approve"));}
+  else if(t.hasAttribute("data-adj")){var id=t.getAttribute("data-adj");adjustEstimate(id,document.querySelector('[data-adjin="'+id+'"]').value);}
+  else if(t.hasAttribute("data-toggle")){var eid=t.getAttribute("data-toggle");openSet[eid]=!openSet[eid];renderRoster();}
+});
+document.addEventListener("keydown",function(ev){var t=ev.target.closest&&ev.target.closest("[data-toggle]");if(t&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();t.click();}});
+$("aiToggle").addEventListener("click",function(){setAI(!aiOn);});
+$("roster").addEventListener("toggle",function(){$("rosterHint").textContent=this.open?"Click to collapse":"Click to expand";});
+
+/* ================= INIT ================= */
+initForm();
+renderBias();
+assign("REQ-1040","ENG-07",true); // pre-existing approved assignment (written to Budi's calendar)
+baselineAvg=avgUtil();
+selectedId="REQ-1041";
+openSet["ENG-01"]=true;
+renderAll();
+window.__proto={engineers:engineers,requests:requests,biasFor:biasFor,rank:rank};
+})();
+</script>
+</body>
+</html>

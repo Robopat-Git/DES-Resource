@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource Utilisation System — Step-by-Step Build Guide | Ademco Security Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1528; --navy-2:#13213D; --blue:#2563EB; --sky:#0284C7; --amber:#D97706;
+  --amber-bg:#FEF3C7; --blue-bg:#EFF6FF; --ink:#0F172A; --body:#334155; --muted:#64748B;
+  --line:#E2E8F0; --bg:#F8FAFC; --card:#FFFFFF; --code-bg:#0D1117; --code-ink:#E6EDF3;
+  --green:#059669;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);color:var(--body);background:var(--bg);line-height:1.65;font-size:16px;overflow-x:hidden}
+a{color:var(--blue)}
+code{font-family:var(--mono);font-size:.86em;background:#EEF2F7;color:#1E3A8A;padding:.12em .38em;border-radius:5px;word-break:break-word}
+h1,h2,h3,h4{color:var(--ink);line-height:1.25;margin:0}
+/* Header */
+.hero{background:radial-gradient(1200px 400px at 85% -10%,rgba(37,99,235,.35),transparent 60%),radial-gradient(800px 300px at 0% 120%,rgba(217,119,6,.18),transparent 60%),var(--navy);color:#CBD5E1;padding:56px 24px 48px;border-bottom:4px solid var(--amber)}
+.hero-inner{max-width:1200px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#FCD34D;background:rgba(217,119,6,.15);border:1px solid rgba(217,119,6,.4);padding:6px 12px;border-radius:999px}
+.hero h1{color:#fff;font-size:clamp(28px,4.4vw,46px);font-weight:800;letter-spacing:-.02em;margin:18px 0 12px}
+.hero h1 span{color:#60A5FA}
+.hero p.lead{max-width:760px;font-size:clamp(15px,1.6vw,18px);margin:0 0 22px;color:#CBD5E1}
+.meta{display:flex;flex-wrap:wrap;gap:10px}
+.meta span{font-size:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:8px;color:#E2E8F0}
+.meta b{color:#fff;font-weight:600}
+/* Layout */
+.layout{max-width:1200px;margin:0 auto;padding:32px 24px 64px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
+.toc-title{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc li a{display:block;padding:7px 0 7px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--body);text-decoration:none;font-size:14px;font-weight:500}
+.toc li a:hover{color:var(--blue)}
+.toc li a.active{color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.toc li a small{display:inline-block;width:26px;color:var(--amber);font-weight:700}
+.toc details summary{display:none}
+main{min-width:0}
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px clamp(20px,3.5vw,40px);margin-bottom:28px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.sec-badge{flex:0 0 auto;width:46px;height:46px;border-radius:12px;background:var(--navy);color:#FCD34D;display:grid;place-items:center;font-weight:800;font-size:20px}
+.sec-head .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:700}
+.sec-head h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.01em;margin-top:2px}
+.sec p{margin:0 0 14px}
+h3.sub{font-size:18px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:8px}
+h3.sub::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--amber)}
+/* Checklist */
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--sky));transition:width .3s}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.check label{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.check label:hover{border-color:#93C5FD}
+.check input{appearance:none;-webkit-appearance:none;flex:0 0 22px;width:22px;height:22px;margin:2px 0 0;border:2px solid #94A3B8;border-radius:6px;display:grid;place-items:center;cursor:pointer;background:#fff}
+.check input:checked{background:var(--blue);border-color:var(--blue)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check input:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+.check li.done label{background:#F0F7FF;border-color:#BFDBFE}
+.check li.done strong{text-decoration:line-through;text-decoration-color:#93C5FD}
+.check strong{color:var(--ink);display:block;margin-bottom:2px}
+.check span.d{font-size:14.5px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.tag.opt{background:var(--amber-bg);color:#92400E}
+.tag.req{background:var(--blue-bg);color:#1D4ED8}
+/* Cards & tables */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
+.card .ic{width:36px;height:36px;border-radius:9px;background:var(--blue-bg);color:var(--blue);display:grid;place-items:center;margin-bottom:10px}
+.card h4{font-size:15px;margin-bottom:6px}
+.card p{font-size:14.5px;margin:0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 18px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F5F9;color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+td code{word-break:normal;overflow-wrap:break-word}
+
+td:first-child{font-weight:600;color:var(--ink)}
+.callout{display:flex;gap:12px;padding:16px 18px;border-radius:12px;margin:16px 0;font-size:15px}
+.callout svg{flex:0 0 auto;margin-top:2px}
+.callout.warn{background:var(--amber-bg);border:1px solid #FCD34D;color:#78350F}
+.callout.info{background:var(--blue-bg);border:1px solid #BFDBFE;color:#1E3A8A}
+.callout.ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.callout code{background:rgba(255,255,255,.7)}
+/* Code */
+.code{position:relative;background:var(--code-bg);border-radius:12px;margin:10px 0 20px;border:1px solid #1F2937;overflow:hidden}
+.code-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 8px 16px;background:#161B22;border-bottom:1px solid #21262D;font-family:var(--mono);font-size:12px;color:#8B949E}
+.copy{font-family:var(--sans);font-size:12px;font-weight:600;color:#C9D1D9;background:#21262D;border:1px solid #30363D;border-radius:7px;padding:5px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.copy:hover{background:#30363D}
+.copy.ok{color:#3FB950;border-color:#238636}
+pre{margin:0;padding:16px 18px;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--code-ink);tab-size:2}
+pre code{background:none;color:inherit;padding:0;font-size:inherit;word-break:normal}
+.k{color:#FF7B72}.s{color:#A5D6FF}.c{color:#8B949E;font-style:italic}.n{color:#79C0FF}.f{color:#D2A8FF}
+/* Steps */
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps>li{position:relative;padding:0 0 26px 62px}
+.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px;box-shadow:0 0 0 5px #DBEAFE}
+.steps>li::after{content:"";position:absolute;left:20px;top:48px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.phase2::before{background:var(--amber);box-shadow:0 0 0 5px var(--amber-bg)}
+.steps h4{font-size:17px;padding-top:9px;margin-bottom:6px}
+.steps p{font-size:15px;margin:0 0 8px}
+.steps ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.steps ul li{margin-bottom:4px}
+/* Scope */
+.scope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.scope{grid-template-columns:minmax(0,1fr)}}
+.scope .card{border-left:4px solid var(--amber)}
+.scope .card .ic{background:var(--amber-bg);color:var(--amber)}
+.status-list{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.status-list li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #A7F3D0;background:#F0FDF4;border-radius:12px;font-size:15px}
+.status-list li svg{flex:0 0 auto;margin-top:2px;color:var(--green)}
+.status-list li code{background:#fff}
+.clickpath{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 12px}
+.clickpath span{background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px}
+.clickpath span code{background:rgba(255,255,255,.14);color:#FCD34D}
+.clickpath i{font-style:normal;color:var(--amber);font-weight:800}
+.trouble{display:grid;gap:10px;margin-top:6px}
+.trouble>div{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.trouble p{margin:0;font-size:15px}
+.err{flex:0 0 auto;font-family:var(--mono);font-weight:700;font-size:13px;background:#FEE2E2;color:#B91C1C;padding:4px 10px;border-radius:7px;min-width:60px;text-align:center}
+.err.warn{background:var(--amber-bg);color:#92400E}
+.steps .code,.steps .callout,.steps .table-wrap{font-size:15px}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:0 24px 40px}
+/* Responsive */
+@media (max-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 16px 48px}
+  .toc{position:static;max-height:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0}
+  .toc details summary{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none}
+  .toc details summary::-webkit-details-marker{display:none}
+  .toc details[open] summary svg{transform:rotate(180deg)}
+  .toc .toc-title{display:none}
+  .toc ol{margin:0 18px 14px;}
+}
+@media (max-width:560px){
+  body{font-size:15.5px}
+  .hero{padding:40px 18px 34px}
+  section.sec{padding:24px 18px;border-radius:14px}
+  .sec-head{gap:12px}.sec-badge{width:40px;height:40px;font-size:17px}
+  .steps>li{padding-left:54px}
+  pre{font-size:12px;padding:14px}
+  th,td{padding:10px 11px;font-size:13.5px}
+  table.cmp thead{display:none}
+  table.cmp tr{display:block;border-bottom:1px solid var(--line)}
+  table.cmp tr:last-child{border-bottom:0}
+  table.cmp td{display:block;border:0;padding:6px 14px}
+  table.cmp td:first-child{background:#F1F5F9;padding:9px 14px}
+  table.cmp td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sky);margin-bottom:2px}
+  table.cmp td:last-child{padding-bottom:12px}
+}
+@media print{
+  body{background:#fff;font-size:11pt;color:#000}
+  .hero{background:#fff !important;color:#000;border-bottom:2px solid #000;padding:0 0 12px}
+  .hero h1,.hero h1 span,.hero p.lead,.meta span,.meta b{color:#000 !important}
+  .eyebrow,.meta span{background:none;border:1px solid #999;color:#000}
+  .layout{display:block;padding:0;max-width:none}
+  .toc,.copy,.progress{display:none !important}
+  section.sec{box-shadow:none;border:0;border-top:1px solid #ccc;border-radius:0;padding:18px 0;break-inside:auto}
+  .code{background:#f6f8fa;border:1px solid #ccc}
+  .code-bar{background:#eee;color:#333}
+  pre{color:#000;white-space:pre-wrap;word-break:break-word}
+  .k,.s,.c,.n,.f{color:#000}
+  .card,.callout,.steps>li,table{break-inside:avoid}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Deliverable 2 · Build Guide
+    </span>
+    <h1>Intelligent Resource <span>Utilisation</span> System</h1>
+    <p class="lead">A step-by-step technical build document for matching distributed design engineers to sales requests using Google Sheets, a portable calendar adapter and the Grok API — organised so a small team can ship a lean v1 quickly.</p>
+    <div class="meta">
+      <span>Prepared for <b>Patrick Lim</b></span>
+      <span><b>Ademco Security Group</b></span>
+      <span>Version <b>v1</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <details id="tocDetails" open>
+      <summary>Contents <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#section-a"><small>A</small>What you need</a></li>
+        <li><a href="#section-b"><small>B</small>Grok API integration</a></li>
+        <li><a href="#section-easy"><small>B+</small>Linking Grok — easy path</a></li>
+        <li><a href="#section-c"><small>C</small>Calendar portability</a></li>
+        <li><a href="#section-d"><small>D</small>Build sequence</a></li>
+        <li><a href="#section-e"><small>E</small>Stripped for v1</a></li>
+        <li><a href="#section-f"><small>F</small>Prototype Status</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <!-- SECTION A -->
+    <section class="sec" id="section-a">
+      <div class="sec-head"><div class="sec-badge">A</div><div><div class="kicker">Section A</div><h2>What you need</h2></div></div>
+      <p>Tick each prerequisite as it is in place. Your progress is saved in this browser only.</p>
+      <div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext">0 of 5 ready</span></div>
+      <ul class="check" id="checklist">
+        <li><label><input type="checkbox" data-id="xai"><span><strong>xAI API key <span class="tag req">Required</span></strong><span class="d">Generate it in the xAI Console (<code>api.x.ai</code>) and store it as the <code>XAI_API_KEY</code> environment variable (or Apps Script Script Properties). Never expose it client-side or commit it to source control.</span></span></label></li>
+        <li><label><input type="checkbox" data-id="gcp"><span><strong>Google Cloud project <span class="tag req">Required</span></strong><span class="d">Enable the Google Calendar API and Google Sheets API, configure the OAuth consent screen and create OAuth 2.0 credentials for the middleware.</span></span></label></li>
+        <li><label><input type="checkbox" data-id="accounts"><span><strong>Google accounts for engineers <span class="tag req">Required</span></strong><span class="d">Google Workspace or standard Google accounts, so each engineer can self-publish hourly availability on their own calendar and control what they share.</span></span></label></li>
+        <li><label><input type="checkbox" data-id="host"><span><strong>Middleware host <span class="tag req">Required</span></strong><span class="d">A small always-on host or Google Apps Script. Start with Apps Script to avoid running any infrastructure; move to a hosted service only if volume or latency demands it.</span></span></label></li>
+        <li><label><input type="checkbox" data-id="entra"><span><strong>Microsoft Entra ID app registration <span class="tag opt">Optional later</span></strong><span class="d">Needed only in phase 2 to access Microsoft 365 / Outlook calendars through Microsoft Graph.</span></span></label></li>
+      </ul>
+    </section>
+
+    <!-- SECTION B -->
+    <section class="sec" id="section-b">
+      <div class="sec-head"><div class="sec-badge">B</div><div><div class="kicker">Section B</div><h2>Grok API integration details</h2></div></div>
+      <p>The Grok API is OpenAI SDK compatible: point the SDK at xAI's base URL, supply your key, and use the familiar request shape.</p>
+
+      <h3 class="sub">Reference</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Base URL</td><td><code>https://api.x.ai/v1</code> — OpenAI SDK compatible (set <code>base_url</code>, supply <code>XAI_API_KEY</code>)</td></tr>
+          <tr><td>Endpoints</td><td><code>/v1/chat/completions</code> (all models) and <code>/v1/responses</code> (Grok 4 family)</td></tr>
+          <tr><td>Structured outputs</td><td><code>response_format</code> with <code>type: "json_schema"</code> and <code>strict: true</code></td></tr>
+          <tr><td>Matching model</td><td><code>grok-4.7</code> or <code>grok-4.6</code> for matching reasoning</td></tr>
+          <tr><td>Digest model</td><td><code>grok-4.1-fast-reasoning</code> for cheaper, high-volume digest runs</td></tr>
+          <tr><td>Context windows</td><td>Up to 2 million tokens on <code>grok-4.1-fast-reasoning</code>; 500K on <code>grok-4.7</code> / <code>grok-4.6</code> — plenty for many engineers' calendars plus the skill matrix in one prompt</td></tr>
+          <tr><td>Reasoning effort</td><td><code>low</code> / <code>medium</code> / <code>high</code> / <code>xhigh</code></td></tr>
+          <tr><td>Web search</td><td>Optionally enable the server-side <code>web_search</code> tool per request if you want Grok to cross-check external factors</td></tr>
+          <tr><td>Rate limits &amp; pricing</td><td>Per the xAI console — verify there before budgeting</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout warn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div><strong>Security boundary:</strong> keep the API key server-side. The dashboard calls your middleware, never xAI directly.</div>
+      </div>
+
+      <h3 class="sub">OpenAI SDK call (Python)</h3>
+      <div class="code"><div class="code-bar"><span>match_request.py</span><button class="copy" type="button">Copy</button></div>
+<pre><code><span class="k">import</span> os, json
+<span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="s">"https://api.x.ai/v1"</span>,
+    api_key=os.environ[<span class="s">"XAI_API_KEY"</span>],  <span class="c"># server-side only</span>
+)
+
+<span class="k">with</span> open(<span class="s">"shortlist_schema.json"</span>) <span class="k">as</span> f:
+    shortlist_schema = json.load(f)
+
+response = client.chat.completions.<span class="f">create</span>(
+    model=<span class="s">"grok-4.7"</span>,               <span class="c"># or "grok-4.6"</span>
+    reasoning_effort=<span class="s">"medium"</span>,       <span class="c"># low | medium | high | xhigh</span>
+    messages=[
+        {<span class="s">"role"</span>: <span class="s">"system"</span>, <span class="s">"content"</span>: (
+            <span class="s">"You rank design engineers for a resource request. "</span>
+            <span class="s">"Use only the skill matrix and availability supplied. "</span>
+            <span class="s">"Flag any over- or under-catering patterns in bias_flags."</span>)},
+        {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: json.dumps({
+            <span class="s">"request"</span>: request_row,          <span class="c"># skill, level, task, window</span>
+            <span class="s">"candidates"</span>: candidate_payloads,  <span class="c"># matrix + canonical events</span>
+        })},
+    ],
+    response_format={
+        <span class="s">"type"</span>: <span class="s">"json_schema"</span>,
+        <span class="s">"json_schema"</span>: {
+            <span class="s">"name"</span>: <span class="s">"ranked_shortlist"</span>,
+            <span class="s">"strict"</span>: <span class="n">True</span>,
+            <span class="s">"schema"</span>: shortlist_schema,
+        },
+    },
+)
+
+shortlist = json.loads(response.choices[<span class="n">0</span>].message.content)</code></pre></div>
+
+      <h3 class="sub">Strict JSON Schema for the ranked shortlist</h3>
+      <div class="code"><div class="code-bar"><span>shortlist_schema.json</span><button class="copy" type="button">Copy</button></div>
+<pre><code>{
+  <span class="s">"type"</span>: <span class="s">"object"</span>,
+  <span class="s">"properties"</span>: {
+    <span class="s">"shortlist"</span>: {
+      <span class="s">"type"</span>: <span class="s">"array"</span>,
+      <span class="s">"items"</span>: {
+        <span class="s">"type"</span>: <span class="s">"object"</span>,
+        <span class="s">"properties"</span>: {
+          <span class="s">"engineer_name"</span>:   { <span class="s">"type"</span>: <span class="s">"string"</span> },
+          <span class="s">"match_score"</span>:     { <span class="s">"type"</span>: <span class="s">"number"</span>, <span class="s">"description"</span>: <span class="s">"0-100"</span> },
+          <span class="s">"reasoning"</span>:       { <span class="s">"type"</span>: <span class="s">"string"</span> },
+          <span class="s">"suggested_hours"</span>: { <span class="s">"type"</span>: <span class="s">"number"</span> },
+          <span class="s">"bias_flags"</span>: {
+            <span class="s">"type"</span>: <span class="s">"array"</span>,
+            <span class="s">"items"</span>: { <span class="s">"type"</span>: <span class="s">"string"</span> }
+          }
+        },
+        <span class="s">"required"</span>: [
+          <span class="s">"engineer_name"</span>, <span class="s">"match_score"</span>, <span class="s">"reasoning"</span>,
+          <span class="s">"suggested_hours"</span>, <span class="s">"bias_flags"</span>
+        ],
+        <span class="s">"additionalProperties"</span>: <span class="n">false</span>
+      }
+    }
+  },
+  <span class="s">"required"</span>: [<span class="s">"shortlist"</span>],
+  <span class="s">"additionalProperties"</span>: <span class="n">false</span>
+}</code></pre></div>
+      <div class="callout info">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div>To let Grok cross-check external factors, add the server-side <code>web_search</code> tool to that individual request. Leave it off by default to keep runs fast and predictable.</div>
+      </div>
+    </section>
+
+    <!-- SECTION B+ : EASY PATH -->
+    <section class="sec" id="section-easy">
+      <div class="sec-head"><div class="sec-badge" style="font-size:16px">B+</div><div><div class="kicker">Quick start · Beginner-friendly</div><h2>Linking the Grok API — the easy path</h2></div></div>
+      <p>Seven short steps take you from no key to a working, ranked shortlist. No prior API experience is needed — just follow the clicks and paste the commands.</p>
+
+      <ol class="steps">
+        <li><h4>Sign in to the xAI Console</h4>
+          <p>Open a browser and go to <a href="https://console.x.ai" target="_blank" rel="noopener"><code>console.x.ai</code></a>. Sign in with the <strong>same xAI account that holds your SuperGrok / X Subscription</strong>.</p></li>
+
+        <li><h4>Create your API key</h4>
+          <div class="clickpath"><span>API Keys</span><i>›</i><span>Create API Key</span><i>›</i><span>Name: <code>resource-util-middleware</code></span><i>›</i><span>Create</span></div>
+          <div class="callout warn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div><strong>Copy the key immediately</strong> — it is shown only once. If you lose it, delete it and create a new one.</div>
+          </div></li>
+
+        <li><h4>Store the key safely</h4>
+          <p><strong>Option 1 — your own host.</strong> Set it in the shell for the current session:</p>
+          <div class="code"><div class="code-bar"><span>Terminal (macOS / Linux)</span><button class="copy" type="button">Copy</button></div>
+<pre><code>export XAI_API_KEY="paste-key-here"</code></pre></div>
+          <p>…or put it in a <code>.env</code> file beside your middleware so it loads automatically:</p>
+          <div class="code"><div class="code-bar"><span>.env</span><button class="copy" type="button">Copy</button></div>
+<pre><code>XAI_API_KEY=paste-key-here</code></pre></div>
+          <p><strong>Option 2 — Google Apps Script.</strong> In the Apps Script editor, paste this one-off function, click <strong>Run</strong> once, then delete the function so the key is not left in your code:</p>
+          <div class="code"><div class="code-bar"><span>setup.gs (run once, then delete)</span><button class="copy" type="button">Copy</button></div>
+<pre><code><span class="k">function</span> <span class="f">saveKey</span>() {
+  PropertiesService.getScriptProperties().setProperty(<span class="s">'XAI_API_KEY'</span>, <span class="s">'paste-key-here'</span>);
+}</code></pre></div>
+          <p>Alternatively, click <strong>Project Settings</strong> (cog icon) › <strong>Script Properties</strong> › <strong>Add script property</strong>, and enter <code>XAI_API_KEY</code> with your key as the value.</p></li>
+
+        <li><h4>Keep the key out of the browser and out of Git</h4>
+          <p>Never put the key in client-side HTML or JavaScript, and never commit it to Git. Add these lines to your project's <code>.gitignore</code>:</p>
+          <div class="code"><div class="code-bar"><span>.gitignore</span><button class="copy" type="button">Copy</button></div>
+<pre><code><span class="c"># Local secrets — never commit</span>
+.env
+.env.*
+*.secret
+secrets/</code></pre></div></li>
+
+        <li><h4>Paste a minimal working call</h4>
+          <p>Both snippets send the candidate payload, request the ranked shortlist via <code>response_format</code> (<code>json_schema</code>, strict), and parse the returned JSON. They reuse the schema from Section B.</p>
+          <div class="code"><div class="code-bar"><span>rank.py — Python (openai SDK)</span><button class="copy" type="button">Copy</button></div>
+<pre><code><span class="k">import</span> os, json
+<span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+<span class="c"># Key is read from the environment, never hard-coded</span>
+client = OpenAI(base_url=<span class="s">"https://api.x.ai/v1"</span>, api_key=os.environ[<span class="s">"XAI_API_KEY"</span>])
+schema = json.load(open(<span class="s">"shortlist_schema.json"</span>))  <span class="c"># schema from Section B</span>
+payload = {<span class="s">"request"</span>: request_row, <span class="s">"candidates"</span>: candidates}  <span class="c"># built by your middleware</span>
+
+resp = client.chat.completions.<span class="f">create</span>(
+    model=<span class="s">"grok-4.7"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"system"</span>, <span class="s">"content"</span>: <span class="s">"Rank these engineers for the request."</span>},
+              {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: json.dumps(payload)}],
+    response_format={<span class="s">"type"</span>: <span class="s">"json_schema"</span>,
+                     <span class="s">"json_schema"</span>: {<span class="s">"name"</span>: <span class="s">"ranked_shortlist"</span>, <span class="s">"strict"</span>: <span class="n">True</span>, <span class="s">"schema"</span>: schema}},
+)
+shortlist = json.loads(resp.choices[<span class="n">0</span>].message.content)[<span class="s">"shortlist"</span>]  <span class="c"># parsed list</span>
+<span class="k">for</span> c <span class="k">in</span> shortlist:
+    print(c[<span class="s">"engineer_name"</span>], c[<span class="s">"match_score"</span>])</code></pre></div>
+          <div class="code"><div class="code-bar"><span>rank.gs — Google Apps Script (UrlFetchApp)</span><button class="copy" type="button">Copy</button></div>
+<pre><code><span class="c">// Ranks candidates via Grok; the key is read from Script Properties</span>
+<span class="k">function</span> <span class="f">rankCandidates</span>(payload, schema) {
+  <span class="k">const</span> key = PropertiesService.getScriptProperties().getProperty(<span class="s">'XAI_API_KEY'</span>);
+  <span class="k">const</span> body = {
+    model: <span class="s">'grok-4.7'</span>,
+    messages: [{ role: <span class="s">'system'</span>, content: <span class="s">'Rank these engineers for the request.'</span> },
+               { role: <span class="s">'user'</span>, content: JSON.stringify(payload) }],
+    response_format: { type: <span class="s">'json_schema'</span>,
+      json_schema: { name: <span class="s">'ranked_shortlist'</span>, strict: <span class="n">true</span>, schema: schema } }
+  };
+  <span class="k">const</span> res = UrlFetchApp.fetch(<span class="s">'https://api.x.ai/v1/chat/completions'</span>, {
+    method: <span class="s">'post'</span>, contentType: <span class="s">'application/json'</span>, muteHttpExceptions: <span class="n">true</span>,
+    headers: { Authorization: <span class="s">'Bearer '</span> + key }, payload: JSON.stringify(body)
+  });
+  <span class="k">if</span> (res.getResponseCode() !== <span class="n">200</span>) <span class="k">throw new</span> Error(res.getContentText());
+  <span class="k">const</span> data = JSON.parse(res.getContentText());
+  <span class="k">return</span> JSON.parse(data.choices[<span class="n">0</span>].message.content).shortlist; <span class="c">// ranked list</span>
+}</code></pre></div></li>
+
+        <li><h4>Sanity-check the cost</h4>
+          <div class="callout ok">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <div><strong>One-line check:</strong> at roughly US$2 per million input tokens and US$6 per million output tokens for <code>grok-4.7</code> (verify current rates in the xAI Console), a matching request with 50 engineers' calendars plus the skill matrix is well under 50,000 tokens — typically a few thousand when compactly formatted — so each match costs fractions of a cent to around a cent, and the weekly digest on <code>grok-4.1-fast-reasoning</code> costs even less.</div>
+          </div>
+          <p><strong>Monthly estimate for 20 matching requests per day</strong> (~440 requests across 22 working days, or ~600 across 30 calendar days):</p>
+          <div class="table-wrap"><table class="cmp">
+            <thead><tr><th>Scenario (per request)</th><th>Cost per match</th><th>~440 / month</th><th>~600 / month</th></tr></thead>
+            <tbody>
+              <tr><td>Compact: 2,000 input + 500 output</td><td data-label="Cost per match">≈ US$0.007</td><td data-label="~440 requests / month (22 working days)">≈ US$3</td><td data-label="~600 requests / month (30 days)">≈ US$4</td></tr>
+              <tr><td>Typical: 5,000 input + 500 output</td><td data-label="Cost per match">≈ US$0.013</td><td data-label="~440 requests / month (22 working days)">≈ US$6</td><td data-label="~600 requests / month (30 days)">≈ US$8</td></tr>
+              <tr><td>Ceiling: 50,000 input + 500 output</td><td data-label="Cost per match">≈ US$0.10</td><td data-label="~440 requests / month (22 working days)">≈ US$45</td><td data-label="~600 requests / month (30 days)">≈ US$62</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Bottom line:</strong> roughly <strong>US$3–$8 per month</strong> for typical compact payloads, and within about US$50–$65 per month even at the 50,000-token ceiling. Weekly digests add only pennies. Higher reasoning effort produces more output (reasoning) tokens, so re-check against your console usage after the first week.</p></li>
+
+        <li><h4>Troubleshooting mini-list</h4>
+          <div class="trouble">
+            <div><span class="err">401</span><p><strong>Bad or missing API key.</strong> Verify <code>XAI_API_KEY</code> is set on the host (or in Script Properties) and check for trailing spaces or stray quotes.</p></div>
+            <div><span class="err">429</span><p><strong>Rate limit reached.</strong> Back off and retry — wait a few seconds, then double the wait on each further attempt.</p></div>
+            <div><span class="err warn">Empty</span><p><strong>Empty structured output.</strong> The schema was too strict — relax <code>additionalProperties</code> or simplify constraints, then retry.</p></div>
+          </div></li>
+      </ol>
+    </section>
+
+    <!-- SECTION C -->
+    <section class="sec" id="section-c">
+      <div class="sec-head"><div class="sec-badge">C</div><div><div class="kicker">Section C</div><h2>Calendar portability design</h2></div></div>
+      <p>A thin adapter layer normalises every calendar provider into one canonical internal event schema. Start with Google; Microsoft is simply a second adapter behind the same interface.</p>
+
+      <h3 class="sub">Canonical internal event schema</h3>
+      <div class="code"><div class="code-bar"><span>canonical_event.json</span><button class="copy" type="button">Copy</button></div>
+<pre><code>{
+  <span class="s">"id"</span>:              <span class="s">"string"</span>,
+  <span class="s">"title"</span>:           <span class="s">"string"</span>,
+  <span class="s">"start"</span>:           <span class="s">"ISO 8601 date-time"</span>,
+  <span class="s">"end"</span>:             <span class="s">"ISO 8601 date-time"</span>,
+  <span class="s">"timezone"</span>:        <span class="s">"IANA zone, e.g. Asia/Singapore"</span>,
+  <span class="s">"status"</span>:          <span class="s">"busy | free | tentative"</span>,
+  <span class="s">"source_provider"</span>: <span class="s">"google | microsoft"</span>
+}</code></pre></div>
+
+      <h3 class="sub">Adapter comparison</h3>
+      <div class="table-wrap"><table class="cmp">
+        <thead><tr><th>Capability</th><th>Google adapter (v1)</th><th>Microsoft adapter (phase 2)</th></tr></thead>
+        <tbody>
+          <tr><td>Range queries</td><td data-label="Google adapter (v1)"><code>events.list</code> with <code>timeMin</code> / <code>timeMax</code></td><td data-label="Microsoft adapter (phase 2)">Microsoft Graph <code>/me/calendarView</code></td></tr>
+          <tr><td>Bulk free/busy</td><td data-label="Google adapter (v1)"><code>freebusy.query</code></td><td data-label="Microsoft adapter (phase 2)"><code>getSchedule</code></td></tr>
+          <tr><td>Change notifications</td><td data-label="Google adapter (v1)">Watch channels</td><td data-label="Microsoft adapter (phase 2)">Subscriptions with renewal — maximum lifetime is short, so a scheduled renewal job is required</td></tr>
+          <tr><td>Auth</td><td data-label="Google adapter (v1)">Google OAuth 2.0 (or service account with domain-wide delegation)</td><td data-label="Microsoft adapter (phase 2)">Microsoft Entra ID app registration</td></tr>
+          <tr><td>Output</td><td colspan="2" data-label="Both adapters">Both translate into the canonical schema above</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout ok">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div><strong>Decoupling guarantee:</strong> both adapters translate into the canonical schema, so the matching engine never sees provider differences.</div>
+      </div>
+
+      <div class="grid">
+        <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h4>Effort estimate</h4><p>Google-only prototype in days. Adding Microsoft is roughly 3–6 weeks of engineering for production-grade two-way sync.</p></div>
+        <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h4>Zero-calendar-code alternative</h4><p>A unified API vendor such as Nylas or Cronofy sits in front of both providers for one integration fee.</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION D -->
+    <section class="sec" id="section-d">
+      <div class="sec-head"><div class="sec-badge">D</div><div><div class="kicker">Section D</div><h2>Build sequence (step by step)</h2></div></div>
+      <ol class="steps">
+        <li><h4>Create the Google Sheet</h4>
+          <p>One spreadsheet, three tabs, acting as the system of record:</p>
+          <ul>
+            <li><code>Engineers</code> — name, email, skills, proficiency (1–5), seniority</li>
+            <li><code>Requests</code> — auto-populated by the request form</li>
+            <li><code>Actuals</code> — logged hours vs booked hours, per assignment</li>
+          </ul></li>
+        <li><h4>Stand up OAuth for Google Calendar read access</h4>
+          <p>Authorise read access per engineer via OAuth consent, or — if you are on Google Workspace — use a service account with domain-wide delegation so the middleware can read authorised calendars centrally. Request the narrowest Calendar scope that works.</p></li>
+        <li><h4>Build the request form</h4>
+          <p>A Google Form or a simple HTML page capturing required skill, experience level, task description and preferred time window, writing each submission to the <code>Requests</code> tab.</p></li>
+        <li><h4>Write the middleware</h4>
+          <p>On each new request (e.g. an Apps Script <code>onFormSubmit</code> trigger):</p>
+          <ul>
+            <li>Filter <code>Engineers</code> by required skill and level</li>
+            <li>Query each candidate's calendar for the requested window through the Google adapter</li>
+            <li>Normalise results into canonical events and assemble candidate payloads</li>
+          </ul></li>
+        <li><h4>Call Grok with the structured output schema</h4>
+          <p>Send the request plus candidate payloads using the strict schema from Section B, validate the JSON, then render the ranked shortlist — candidates, current load and match reasoning — on a dashboard page.</p></li>
+        <li><h4>Director approves</h4>
+          <p>On approval, the middleware writes the assignment to the engineer's calendar, updates the request log and notifies the salesperson. Engineers can adjust estimates mid-task without penalty optics.</p></li>
+        <li><h4>Weekly bias job</h4>
+          <p>A time-driven trigger compares booked vs actual hours from <code>Actuals</code>, prompts Grok (e.g. <code>grok-4.1-fast-reasoning</code>) for over-catering and under-catering pattern flags, and emails the digest to the director.</p></li>
+        <li class="phase2"><h4>Phase 2: Microsoft Graph adapter</h4>
+          <p>Add the Microsoft Graph adapter behind the same canonical schema, including the scheduled subscription-renewal job. No changes to the matching engine are needed.</p></li>
+      </ol>
+    </section>
+
+    <!-- SECTION E -->
+    <section class="sec" id="section-e">
+      <div class="sec-head"><div class="sec-badge">E</div><div><div class="kicker">Section E</div><h2>What is deliberately stripped for v1</h2></div></div>
+      <p>These boundaries keep v1 lean and shippable. Each can be revisited once the core loop is proven.</p>
+      <div class="scope">
+        <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></div><h4>No auto-assign by default</h4><p>No AI matching at request time beyond Grok's ranking. A human approves every assignment.</p></div>
+        <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></div><h4>No financials</h4><p>No rate cards, costing or invoicing.</p></div>
+        <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></div><h4>No native mobile apps</h4><p>Responsive web only.</p></div>
+        <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></div><h4>No complex RBAC</h4><p>Director and salesperson roles only.</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION F -->
+    <section class="sec" id="section-f">
+      <div class="sec-head"><div class="sec-badge">F</div><div><div class="kicker">Section F</div><h2>Prototype Status</h2></div></div>
+      <p>The v1 deliverable set is now complete:</p>
+      <ul class="status-list">
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><code>architecture-infographic.html</code> — layered architecture overview</div></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><code>resource-utilization-build-guide.html</code> — this step-by-step build document</div></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><code>resource-utilization-prototype.html</code> — interactive prototype running on mock data</div></li>
+      </ul>
+      <div class="callout info">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        <div><strong>Next step:</strong> swap the prototype's mock data for live Google Sheets and Google Calendar connections, following steps 1–4 in Section D.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>Ademco Security Group · Resource Utilisation System · Build Guide v1</footer>
+
+<script>
+(function(){
+  // Copy-to-clipboard
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=btn.closest('.code').querySelector('pre').innerText;
+      var done=function(){btn.textContent='Copied';btn.classList.add('ok');
+        setTimeout(function(){btn.textContent='Copy';btn.classList.remove('ok');},1600);};
+      if(navigator.clipboard&&window.isSecureContext){
+        navigator.clipboard.writeText(text).then(done,function(){if(fallbackCopy(text))done();});
+      }else if(fallbackCopy(text)){done();}
+    });
+  });
+  // Checklist with persisted state
+  var KEY='ademco-build-guide-checklist';
+  var saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  var boxes=document.querySelectorAll('#checklist input');
+  function update(){
+    var n=0;boxes.forEach(function(b){b.closest('li').classList.toggle('done',b.checked);if(b.checked)n++;});
+    document.getElementById('pbar').style.width=(n/boxes.length*100)+'%';
+    document.getElementById('ptext').textContent=n+' of '+boxes.length+' ready';
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.id];
+    b.addEventListener('change',function(){saved[b.dataset.id]=b.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} update();});
+  });
+  update();
+  // TOC: collapsed by default on narrow screens, active highlighting
+  var det=document.getElementById('tocDetails');
+  if(window.matchMedia('(max-width:960px)').matches)det.removeAttribute('open');
+  window.matchMedia('(max-width:960px)').addEventListener('change',function(e){if(!e.matches)det.setAttribute('open','');});
+  var links=document.querySelectorAll('.toc a');
+  links.forEach(function(a){a.addEventListener('click',function(){if(window.matchMedia('(max-width:960px)').matches)det.removeAttribute('open');});});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){
+        links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id);});
+      }});
+    },{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('section.sec').forEach(function(s){io.observe(s);});
+  }
+  window.addEventListener('beforeprint',function(){det.setAttribute('open','');});
+})();
+</script>
+</body>
+</html>

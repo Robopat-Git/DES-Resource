@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Resource Utilisation System — Architecture Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070E1B;--bg2:#0B1528;--card:#111E36;--card2:#162542;
+  --line:rgba(148,178,230,.14);--line2:rgba(148,178,230,.24);
+  --text:#E6EDF8;--muted:#9AABC6;--dim:#6E81A2;
+  --blue:#38BDF8;--blue2:#2563EB;--amber:#F59E0B;--amber2:#FBBF24;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--text);line-height:1.5;
+  background:radial-gradient(1200px 600px at 50% -10%,rgba(37,99,235,.18),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+  background-color:var(--bg);min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:48px 24px 32px}
+svg{display:block}
+
+/* Header */
+header{text-align:center;margin-bottom:36px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);
+  padding:7px 12px;border:1px solid rgba(56,189,248,.3);border-radius:999px;background:rgba(56,189,248,.06)}
+h1{font-size:clamp(26px,4.2vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:18px auto 10px;max-width:820px}
+h1 .accent{background:linear-gradient(90deg,var(--blue),#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px}
+.sub strong{color:var(--text);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:22px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:4px;border-radius:2px}
+.sw.b{background:var(--blue)}.sw.a{background:var(--amber)}
+.sw.d{background:repeating-linear-gradient(90deg,var(--amber) 0 5px,transparent 5px 9px)}
+
+/* Layer */
+.layer{position:relative;background:linear-gradient(180deg,rgba(17,30,54,.75),rgba(11,21,40,.75));border:1px solid var(--line);border-radius:18px;padding:22px}
+.lhead{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.num{font:600 13px/1 var(--mono);color:var(--bg);background:var(--blue);border-radius:8px;padding:7px 9px}
+.lname{font:700 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+.ltag{font-size:12.5px;color:var(--dim);margin-left:auto}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 15px;min-width:0}
+.card:hover{border-color:var(--line2);background:var(--card2)}
+.ct{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15.5px;margin-bottom:6px}
+.ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);color:var(--blue)}
+.ic svg{width:18px;height:18px}
+.card p{color:var(--muted);font-size:13.5px}
+.card p b{color:var(--text);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font:500 11.5px/1 var(--mono);color:#BFD3F2;padding:6px 8px;border-radius:6px;background:rgba(148,178,230,.08);border:1px solid var(--line)}
+.chip.on{color:var(--blue);border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.08)}
+.chip.ph{color:var(--amber2);border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.07)}
+
+/* Arrow */
+.flow{display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:4px}
+.flow svg{width:22px;height:40px}
+.flow .lbl{font:500 11.5px/1.3 var(--mono);color:var(--blue);text-align:center;padding:5px 10px;border-radius:999px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2)}
+
+/* Abstraction (key) */
+.layer.key{border:1px solid rgba(245,158,11,.55);background:linear-gradient(180deg,rgba(245,158,11,.07),rgba(17,30,54,.8) 45%);
+  box-shadow:0 0 0 4px rgba(245,158,11,.06),0 18px 50px -20px rgba(245,158,11,.25)}
+.layer.key .num{background:var(--amber)}
+.badge{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#1A1200;background:linear-gradient(90deg,var(--amber),var(--amber2));padding:6px 10px;border-radius:999px}
+.badge svg{width:12px;height:12px}
+.adapter{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+.merge-m{display:none;width:60px;height:44px;margin:4px auto}
+.rail svg{overflow:visible}
+.merge{width:100%;height:56px;margin:2px 0}
+.unified{background:var(--card2);border:1px solid rgba(245,158,11,.5);border-radius:14px;padding:16px;text-align:center}
+.unified .ct{justify-content:center}
+.unified .ic{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4);color:var(--amber2)}
+.schema{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.quote{margin-top:12px;font-size:13px;color:var(--amber2);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.quote svg{width:14px;height:14px}
+
+/* Intelligence */
+.grokpill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto;font:500 11px/1 var(--mono);color:#9FD8F7;padding:6px 10px;border-radius:999px;border:1px solid rgba(56,189,248,.28);background:rgba(56,189,248,.06)}
+.grokpill .nw{white-space:nowrap}
+.grokpill i{font-style:normal;color:var(--dim)}
+.grokpill svg{width:12px;height:12px;color:var(--blue)}
+.card.loop{border-style:dashed;border-color:rgba(245,158,11,.4)}
+.card.loop .ic{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35);color:var(--amber2)}
+.fb{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:500 11.5px/1.3 var(--mono);color:var(--amber2)}
+.fb svg{width:14px;height:14px;flex:none}
+
+/* Feedback rail */
+.stack{position:relative}
+.rail{position:absolute;right:-30px;top:0;width:24px;pointer-events:none}
+.rail svg{width:24px;height:100%}
+
+/* Footer */
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:12.5px;color:var(--dim)}
+footer b{color:var(--muted);font-weight:600}
+
+@media (max-width:1120px){.rail{display:none}}
+@media (max-width:760px){
+  .wrap{padding:32px 16px 24px}
+  .g2,.g3,.adapter{grid-template-columns:1fr}
+  .layer{padding:18px 16px;border-radius:16px}
+  .ltag{margin-left:0;width:100%}
+  .grokpill{margin-left:0}
+  .merge{display:none}.merge-m{display:block}
+  .grokpill{border-radius:12px;line-height:1.5}
+  footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="arrow" viewBox="0 0 22 40"><line x1="11" y1="1" x2="11" y2="31" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-dasharray="0"/><path d="M4 27 L11 37 L18 27" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Architecture Overview
+  </span>
+  <h1><span class="accent">Intelligent Resource Utilisation System</span> — Architecture Overview</h1>
+  <p class="sub">Prepared for <strong>Patrick Lim</strong> · Ademco Security Group · Distributed design engineering team</p>
+  <div class="legend">
+    <span><i class="sw b"></i>Electric blue = Core flow</span>
+    <span><i class="sw a"></i>Amber = Key architectural decision</span>
+    <span><i class="sw d"></i>Dashed amber = Feedback loop</span>
+  </div>
+</header>
+
+<main class="stack">
+
+<!-- Feedback rail (desktop wide only) -->
+<div class="rail" id="rail" aria-hidden="true"></div>
+
+<!-- 01 -->
+<section class="layer" id="l1">
+  <div class="lhead"><span class="num">01</span><span class="lname">Input Layer</span><span class="ltag">Who feeds the system</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Salespeople · Web Form</div>
+      <p>Submit resource requests in one short form.</p>
+      <div class="chips"><span class="chip">Required skill</span><span class="chip">Experience level</span><span class="chip">Task description</span><span class="chip">Preferred time window</span></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span>Design Engineers · Own Calendars</div>
+      <p>Self-publish <b>hourly availability blocks</b>. Engineers control exactly what they share.</p>
+      <div class="chips"><span class="chip">Self-published</span><span class="chip">Hourly blocks</span><span class="chip">Multi-country</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="flow"><svg><use href="#arrow"/></svg><span class="lbl">Requests + availability stored</span></div>
+
+<!-- 02 -->
+<section class="layer" id="l2">
+  <div class="lhead"><span class="num">02</span><span class="lname">Data Layer</span><span class="ltag">Single sources of truth</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>Google Sheets</div>
+      <p><b>Skill &amp; experience matrix</b> and the <b>request log</b>.</p>
+      <div class="chips"><span class="chip">Name</span><span class="chip">Skills</span><span class="chip">Proficiency</span><span class="chip">Seniority</span><span class="chip">Request log</span></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>Calendar Stores</div>
+      <p>Each engineer’s self-published hourly availability blocks.</p>
+      <div class="chips"><span class="chip on">Google Calendar · v1</span><span class="chip ph">Microsoft 365 / Outlook · Phase 2</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="flow"><svg><use href="#arrow"/></svg><span class="lbl">Provider-specific calendar data</span></div>
+
+<!-- 03 KEY -->
+<section class="layer key" id="l3">
+  <div class="lhead"><span class="num">03</span><span class="lname">Abstraction Layer</span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>Key design point</span>
+  </div>
+  <div class="adapter">
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/></svg></span>Google Calendar API</div>
+      <div class="chips"><span class="chip on">Active · v1</span><span class="chip">events · freebusy</span></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ic" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:var(--amber2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/></svg></span>Microsoft Graph API</div>
+      <div class="chips"><span class="chip ph">Phase 2</span><span class="chip">calendarView · getSchedule</span></div>
+    </div>
+  </div>
+  <svg class="merge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M100 0 C100 30, 200 22, 200 50" fill="none" stroke="#38BDF8" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path d="M300 0 C300 30, 200 22, 200 50" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <svg class="merge-m" viewBox="0 0 60 44" aria-hidden="true"><path d="M22 0 V30" stroke="#38BDF8" stroke-width="2" fill="none"/><path d="M38 0 V30" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="M22 30 L30 40 L38 30" stroke="#38BDF8" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <div class="unified">
+    <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span>Thin Calendar Adapter</div>
+    <p style="color:var(--muted);font-size:13.5px">Normalises both providers into <b style="color:var(--text)">one canonical internal schema</b> behind a single interface.</p>
+    <div class="schema"><span class="chip">events</span><span class="chip">free/busy windows</span><span class="chip">availability</span></div>
+    <div class="quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Do not lock to one provider.</div>
+  </div>
+</section>
+
+<div class="flow"><svg><use href="#arrow"/></svg><span class="lbl">Unified availability + skill matrix</span></div>
+
+<!-- 04 -->
+<section class="layer" id="l4">
+  <div class="lhead"><span class="num">04</span><span class="lname">Intelligence Layer</span>
+    <span class="grokpill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="nw">console.x.ai</span><i>·</i><span class="nw">Server-side XAI_API_KEY</span><i>·</i><span class="nw">Structured JSON output</span></span>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span>Core App &amp; Matching</div>
+      <p>Pulls matching engineers’ calendars + skill matrix, sends request and candidates to <b>Grok API (xAI)</b>, returns a <b>ranked shortlist with reasoning</b>.</p>
+      <div class="chips"><span class="chip">Web app / Apps Script</span><span class="chip on">Grok API</span><span class="chip">Ranked shortlist</span></div>
+    </div>
+    <div class="card loop" id="digest">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></span>Weekly Bias Digest</div>
+      <p>Compares <b>booked vs actual</b> hours over time to flag over- and under-catering patterns, sent weekly to the director.</p>
+      <div class="fb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Fed by logged actuals + mid-task adjustments</div>
+    </div>
+  </div>
+</section>
+
+<div class="flow"><svg><use href="#arrow"/></svg><span class="lbl">Ranked candidates + reasoning</span></div>
+
+<!-- 05 -->
+<section class="layer" id="l5">
+  <div class="lhead"><span class="num">05</span><span class="lname">Approval Layer</span><span class="ltag">Human in the loop</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15v-3M12 15V9M17 15v-5"/></svg></span>Director Dashboard</div>
+      <p>Ranked candidates, current load and match reasoning. <b>Director approves</b> — or auto-assign per configured rules.</p>
+      <div class="chips"><span class="chip on">Approve</span><span class="chip">Auto-assign (rules)</span></div>
+    </div>
+    <div class="card loop">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>Mid-Task Flexibility</div>
+      <p>Engineers adjust estimates mid-task <b>without penalty optics</b>.</p>
+      <div class="fb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Loops back to Weekly Bias Digest (04)</div>
+    </div>
+  </div>
+</section>
+
+<div class="flow"><svg><use href="#arrow"/></svg><span class="lbl">Approved assignment</span></div>
+
+<!-- 06 -->
+<section class="layer" id="l6">
+  <div class="lhead"><span class="num">06</span><span class="lname">Output Layer</span><span class="ltag">Closing the request</span></div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></span>Calendar Write-Back</div>
+      <p>Assignment written directly to the engineer’s calendar.</p>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M8 14l2.5 2.5L16 12"/></svg></span>Request Log Updated</div>
+      <p>Google Sheet request log updated with assignment status.</p>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>Salesperson Notified</div>
+      <p>Requester receives the assigned engineer and slot.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span><b>Scope:</b> v1 is Google-first (Calendar + Sheets + Grok API); provider-agnostic by design, Microsoft 365 added in phase 2.</span>
+  <span>Ademco Security Group · Architecture v1</span>
+</footer>
+</div>
+
+<script>
+/* Draws a subtle dashed amber feedback rail from Layer 05 back up to the Weekly Bias Digest (wide screens only). */
+(function(){
+  var rail=document.getElementById('rail'),stack=document.querySelector('.stack');
+  function draw(){
+    if(getComputedStyle(rail).display==='none')return;
+    var s=stack.getBoundingClientRect(),d=document.getElementById('digest').getBoundingClientRect(),
+        l5=document.getElementById('l5').getBoundingClientRect();
+    var top=d.top-s.top+d.height/2, bot=l5.top-s.top+l5.height/2, h=bot-top;
+    rail.style.top=top+'px';rail.style.height=h+'px';
+    rail.innerHTML='<svg viewBox="0 0 24 '+h+'" preserveAspectRatio="none"><path d="M0 '+(h-1)+' H16 V1 H0" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="5 4" opacity=".75"/><path d="M6 -4 L0 1 L6 6" fill="none" stroke="#F59E0B" stroke-width="1.6" transform="translate(0,0)"/></svg>';
+  }
+  window.addEventListener('resize',draw);window.addEventListener('load',draw);draw();
+})();
+</script>
+</body>
+</html>
